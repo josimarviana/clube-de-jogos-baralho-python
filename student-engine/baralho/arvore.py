@@ -1,0 +1,44 @@
+"""arvore.py: árvore binária de busca para os jogos da mesa (aula 22) e seus percursos (aula 23)."""
+from __future__ import annotations
+
+from .ordenacao import chave_da_carta
+
+
+class NoDaArvore:
+    def __init__(self, valor) -> None:
+        raise NotImplementedError("aula 22: escreva aqui")
+
+
+class ArvoreDeBusca:
+    """Aula 22. À esquerda, os menores; à direita, os maiores (pela key).
+
+    inserir levanta ValueError se já existe um valor com a mesma chave."""
+
+    def __init__(self, key=chave_da_carta) -> None:
+        raise NotImplementedError("aula 22: escreva aqui")
+
+    def inserir(self, valor) -> None:
+        raise NotImplementedError("aula 22: escreva aqui")
+
+    def __contains__(self, valor) -> bool:
+        raise NotImplementedError("aula 22: escreva aqui")
+
+    def __len__(self) -> int:
+        raise NotImplementedError("aula 22: escreva aqui")
+
+    def altura(self) -> int:
+        """Árvore vazia tem altura 0; só a raiz, 1."""
+        raise NotImplementedError("aula 22: escreva aqui")
+
+    # ---------- aula 23 ----------
+    def em_ordem(self) -> list:
+        """Esquerda, raiz, direita: sai em ordem crescente."""
+        raise NotImplementedError("aula 23: escreva aqui")
+
+    def pre_ordem(self) -> list:
+        """Raiz, esquerda, direita."""
+        raise NotImplementedError("aula 23: escreva aqui")
+
+    def pos_ordem(self) -> list:
+        """Esquerda, direita, raiz."""
+        raise NotImplementedError("aula 23: escreva aqui")

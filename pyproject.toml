@@ -1,0 +1,16 @@
+[project]
+name = "clube-de-jogos-baralho-python"
+version = "0.7.0"
+description = "Estruturas de Dados em Python, da série Clube de Jogos do Córrego Rico: contrato, modelo do aluno e testes"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Josimar Viana Silva" }]
+dependencies = []
+
+[project.optional-dependencies]
+testes = ["pytest>=8"]
+mesa = ["pygame>=2.5"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib -q"

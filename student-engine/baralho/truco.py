@@ -1,0 +1,167 @@
+"""truco.py: duplas e o comparador com manilha (aula 26), a máquina de estados do truco
+(aula 27) e a árvore de decisão com o Truco jogável (aula 28).
+
+Padrão: truco mineiro, quatro jogadores em duplas (0 e 2 contra 1 e 3), baralho de 40,
+manilhas fixas (4♣ zap, 7♥ copas, A♠ espadilha, 7♦ pica-fumo), a mão vale 1 tento,
+truco 3, seis 6, nove 9 e doze 12, jogo a 12, mão de 11 e mão de ferro.
+"""
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+
+from contrato import Carta, Jogada, Naipe, Regras, Situacao, Visao
+from .cartas import novo_baralho
+from .motor_base import MotorBase
+
+ORDEM_COMUM = ("4", "5", "6", "7", "Q", "J", "K", "A", "2", "3")     # da menor para a maior
+MANILHAS_FIXAS = (Carta("7", Naipe.OUROS), Carta("A", Naipe.ESPADAS),
+                  Carta("7", Naipe.COPAS), Carta("4", Naipe.PAUS))   # pica-fumo, espadilha, copas, zap
+NAIPES_DA_VIRA = (Naipe.OUROS, Naipe.ESPADAS, Naipe.COPAS, Naipe.PAUS)  # do mais fraco ao zap
+
+
+@dataclass(frozen=True)
+class RegrasTruco(Regras):
+    nome: str = "Truco"
+    jogadores_min: int = 4
+    jogadores_max: int = 4
+    cartas_por_baralho: int = 40
+    manilha: str = "fixa"            # ou "vira" (paulista)
+    pontos_por_mao: int = 1
+    mao_de: int = 11                 # placar da mão de 11 (10 quando a mão vale 2)
+    valor_mao_de: int = 3            # quanto vale a mão de 11 que a dupla aceita jogar
+    escada: tuple[int, ...] = (3, 6, 9, 12)
+    meta: int = 12
+
+
+REGRAS = {
+    "padrao": RegrasTruco(),
+    "mao-vale-2": RegrasTruco(pontos_por_mao=2, mao_de=10),
+    "paulista": RegrasTruco(manilha="vira"),
+}
+
+
+# ---------- aula 26 ----------
+def dupla(jogador: int) -> int:
+    """Aula 26. Jogadores 0 e 2 são a dupla 0; 1 e 3, a dupla 1."""
+    raise NotImplementedError("aula 26: escreva aqui")
+
+
+def parceiro(jogador: int) -> int:
+    """Aula 26. Quem está do outro lado da mesa."""
+    raise NotImplementedError("aula 26: escreva aqui")
+
+
+def valor_da_manilha(vira: Carta) -> str:
+    """No paulista, a manilha é o valor seguinte ao da vira (depois do 3 vem o 4)."""
+    raise NotImplementedError("aula 26: escreva aqui")
+
+
+def forca(carta: Carta, regras: RegrasTruco = REGRAS["padrao"], vira: Carta | None = None) -> int:
+    """Aula 26. Força da carta: 0 (o 4) a 9 (o 3) nas comuns, 10 a 13 nas manilhas.
+
+    ValueError se a carta não é do baralho de 40 (8, 9, 10 e coringa ficam fora)."""
+    raise NotImplementedError("aula 26: escreva aqui")
+
+
+def comparar(a: Carta, b: Carta, regras: RegrasTruco = REGRAS["padrao"], vira: Carta | None = None) -> int:
+    """Aula 26. 1 se a vence, -1 se b vence, 0 se empatam (cangou)."""
+    raise NotImplementedError("aula 26: escreva aqui")
+
+
+def eh_manilha(carta: Carta, regras: RegrasTruco = REGRAS["padrao"], vira: Carta | None = None) -> bool:
+    raise NotImplementedError("aula 26: escreva aqui")
+
+
+# ---------- aula 27 ----------
+class TrucoInvalido(ValueError):
+    """Um pedido ou uma resposta que a máquina do truco não aceita no estado em que está."""
+
+
+class MaquinaDoTruco:
+    """Aula 27. Estados do valor da mão: 1 → 3 → 6 → 9 → 12.
+
+    valor é o que a mão vale agora; pedido é o valor pedido e ainda não respondido.
+    Quem pediu não pede de novo: só a outra dupla aumenta (seis, nove, doze).
+    Na mão de 11 e na mão de ferro, ninguém pede truco.
+    """
+
+    def __init__(self, regras: RegrasTruco = REGRAS["padrao"], mao_de_onze: bool = False,
+                 valor: int | None = None) -> None:
+        raise NotImplementedError("aula 27: escreva aqui")
+
+    def pode_pedir(self, dupla_: int) -> bool:
+        raise NotImplementedError("aula 27: escreva aqui")
+
+    def pedir(self, dupla_: int) -> int:
+        """A dupla pede (truco) ou aumenta (seis, nove, doze). Devolve o valor pedido."""
+        raise NotImplementedError("aula 27: escreva aqui")
+
+    def aceitar(self, dupla_: int) -> None:
+        raise NotImplementedError("aula 27: escreva aqui")
+
+    def correr(self, dupla_: int) -> int:
+        """A dupla corre: a mão acaba e a outra dupla ganha o valor de antes do pedido."""
+        raise NotImplementedError("aula 27: escreva aqui")
+
+
+def vencedor_da_mao(resultados: list[int | None]) -> int | None | str:
+    """Dupla que ganhou a mão pelas vazas (None = empate em cada vaza), None se ninguém
+    ganhou (as três empataram) ou "segue" se a mão continua.
+
+    Duas vazas ganham. Empatou a primeira, decide a próxima que tiver vencedor.
+    Empatou depois de alguém ganhar uma, ganha quem fez a primeira."""
+    raise NotImplementedError("aula 27: escreva aqui")
+
+
+# ---------- aula 28 ----------
+class JogadorDoTruco:
+    """Aula 28. A IA do autor, uma árvore de decisão pequena:
+
+    pediram truco? com manilha aceita (com o zap aumenta), sem manilha corre.
+    pode pedir e tem o zap? pede. Senão, joga a carta mais forte."""
+
+    def __init__(self, regras: RegrasTruco = REGRAS["padrao"]) -> None:
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def escolher(self, visao: Visao, jogadas: list[Jogada]) -> Jogada:
+        raise NotImplementedError("aula 28: escreva aqui")
+
+
+class Truco(MotorBase):
+    """Aula 28. Jogadas: "jogar X", "trucar" (pede ou aumenta), "aceitar" e "correr".
+    Na mão de 11, a dupla que tem 11 escolhe "aceitar" (jogar a mão) ou "correr".
+    O placar é por dupla: {0: jogadores 0 e 2, 1: jogadores 1 e 3}.
+
+    Simplificações: na mão de 11 a dupla decide sem ver as cartas do parceiro, e na mão de
+    ferro (as duas com 11) as cartas não são jogadas às cegas: só não há truco."""
+
+    def __init__(self, regras: RegrasTruco = REGRAS["padrao"], semente: int = 0) -> None:
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def jogadores(self):
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def vez(self):
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def visao(self, jogador):
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def jogadas_legais(self):
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def aplicar(self, jogada):
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def situacao(self):
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def cartas_em_jogo(self):
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def escondidas(self, jogador):
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def baralho_completo(self):
+        raise NotImplementedError("aula 28: escreva aqui")
