@@ -485,7 +485,7 @@
    "codigo": "if pontos > 21:\n    estourou = True",
    "linguagem": "python",
    "dificuldade": 1,
-   "aula": null,
+   "aula": 1,
    "icone": "condicao",
    "arquivo": "2-espadas"
   },
@@ -501,7 +501,7 @@
    "codigo": "def soma(mao):\n    return sum(mao)",
    "linguagem": "python",
    "dificuldade": 1,
-   "aula": null,
+   "aula": 2,
    "icone": "funcao",
    "arquivo": "3-espadas"
   },
@@ -677,7 +677,7 @@
    "codigo": "def test_pilha_nova():\n    assert len(Pilha()) == 0",
    "linguagem": "python",
    "dificuldade": 1,
-   "aula": null,
+   "aula": 2,
    "icone": "teste",
    "arquivo": "A-ouros"
   },

@@ -30,8 +30,8 @@ CARTAS = {
     ],
     "♠": [
         ("A", "Laço", None, "carta por carta", "for carta in mao:\n    print(carta)", "python", 1, "laco"),
-        ("2", "Condição", None, "se estourou, perdeu", "if pontos > 21:\n    estourou = True", "python", None, "condicao"),
-        ("3", "Função", None, "dá um nome à jogada", "def soma(mao):\n    return sum(mao)", "python", None, "funcao"),
+        ("2", "Condição", None, "se estourou, perdeu", "if pontos > 21:\n    estourou = True", "python", 1, "condicao"),
+        ("3", "Função", None, "dá um nome à jogada", "def soma(mao):\n    return sum(mao)", "python", 2, "funcao"),
         ("4", "Busca linear", None, "olha uma por uma", 'achou = "7♥" in mao', "python", None, "linear"),
         ("5", "Custo O(n)", None, "dobra a mão, dobra o tempo", "passos = sum(1 for _ in mao)  # O(n)", "python", 5, "custo"),
         ("6", "Inserção", None, "como quem arruma a mão", "while i > 0 and v[i-1] > x:\n    v[i] = v[i-1]; i -= 1", "python", 14, "insercao"),
@@ -59,7 +59,7 @@ CARTAS = {
         ("K", "Classe", "Rei da Classe", "a fôrma de todas as cartas", "class Baralho:\n    def comprar(self): ...", "python", None, "classe"),
     ],
     "♦": [
-        ("A", "Teste", None, "prova que funciona", "def test_pilha_nova():\n    assert len(Pilha()) == 0", "python", None, "teste"),
+        ("A", "Teste", None, "prova que funciona", "def test_pilha_nova():\n    assert len(Pilha()) == 0", "python", 2, "teste"),
         ("2", "Caso de limite", None, "e se a mão estiver vazia?", "assert soma([]) == 0", "python", 1, "limite"),
         ("3", "Caso inválido", None, "carta 11 não existe", 'with pytest.raises(ValueError):\n    Carta("11", Naipe.COPAS)', "python", 2, "invalido"),
         ("4", "Docstring", None, "o código se explica", '"""Compra a carta do topo."""', "python", None, "doc"),
