@@ -357,7 +357,7 @@
    "codigo": "@dataclass(frozen=True)\nclass Carta:\n    valor: str",
    "linguagem": "python",
    "dificuldade": 2,
-   "aula": null,
+   "aula": 3,
    "icone": "dataclass",
    "arquivo": "7-copas"
   },
@@ -373,7 +373,7 @@
    "codigo": "class Naipe(Enum):\n    COPAS = \"♥\"",
    "linguagem": "python",
    "dificuldade": 2,
-   "aula": null,
+   "aula": 3,
    "icone": "enum",
    "arquivo": "8-copas"
   },
@@ -437,7 +437,7 @@
    "codigo": "class Jogador(Protocol):\n    def escolher(self, visao, jogadas): ...",
    "linguagem": "python",
    "dificuldade": 3,
-   "aula": null,
+   "aula": 3,
    "icone": "tomada",
    "arquivo": "Q-copas"
   },

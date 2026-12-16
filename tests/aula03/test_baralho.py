@@ -11,6 +11,11 @@ def test_52_cartas_distintas():
     assert b[0] == Carta.de_texto("A♣") and b[-1] == Carta.de_texto("K♦")
 
 
+def test_naipe_por_naipe_na_emenda_dos_paus_com_as_copas():
+    b = novo_baralho()
+    assert [str(c) for c in b[11:15]] == ["Q♣", "K♣", "A♥", "2♥"]
+
+
 def test_baralho_de_40_sem_8_9_10():
     b = novo_baralho(40)
     assert len(b) == 40 and len(set(b)) == 40
