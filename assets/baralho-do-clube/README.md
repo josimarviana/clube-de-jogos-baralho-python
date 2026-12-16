@@ -13,7 +13,7 @@ O baralho do livro *Estruturas de Dados em Python*, da série Clube de Jogos do 
 
 O valor da carta indica a dificuldade: do A ao 4 é básico, do 5 ao 8 é intermediário e do 9 ao K é avançado. As figuras (J, Q, K) têm nome próprio, como a Dama do Quicksort e o Rei do Heap.
 
-A carta é mínima: valor e naipe nos cantos, o ícone, o nome do conceito e uma frase curta. O trecho de código de cada carta fica no `baralho.json`, para o livro, as fichas e a mesa mostrarem quando quiserem.
+A carta é mínima: valor e naipe nos cantos, o ícone, o nome do conceito e uma frase curta. As figuras (J, Q, K) mostram o retrato espelhado com o ícone no medalhão e só o título na faixa do meio; a frase delas fica no catálogo. O trecho de código de cada carta fica no `baralho.json`, para o livro, as fichas e a mesa mostrarem quando quiserem.
 
 ## O que tem aqui
 
@@ -22,7 +22,7 @@ A carta é mínima: valor e naipe nos cantos, o ícone, o nome do conceito e uma
 | `svg/` | as 54 cartas e o verso (`verso.svg`), 250 × 350, texto já convertido em contorno (abre igual em qualquer máquina) |
 | `png/`, `png-2x/` | as mesmas imagens em 250 × 350 e 500 × 700, fundo transparente fora dos cantos arredondados |
 | `baralho.json` | o catálogo: carta (`"7♥"`, a notação do contrato), conceito, título, frase, código, linguagem, dificuldade, aula do livro em que o conceito aparece (quando há) e arquivo |
-| `baralho-do-clube.pdf` | para imprimir: A4, 9 cartas por folha em 63 × 88 mm, marcas de corte, versos espelhados para frente e verso |
+| `baralho-do-clube.pdf` | para imprimir: A4, 9 cartas por folha em 63 × 88 mm, marcas de corte, versos espelhados para frente e verso (a capa vem com o verso em branco, para os pares baterem) |
 | `carregar.py` | carrega as imagens no Pygame, pela notação do contrato |
 | `fonte/` | o gerador (`gerar.py`, `icones.py`, `dados.py`), o render (`renderizar.py`) e a conferência dos trechos de código (`validar.py`) |
 

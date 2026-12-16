@@ -33,7 +33,7 @@ CARTAS = {
         ("2", "Condição", None, "se estourou, perdeu", "if pontos > 21:\n    estourou = True", "python", None, "condicao"),
         ("3", "Função", None, "dá um nome à jogada", "def soma(mao):\n    return sum(mao)", "python", None, "funcao"),
         ("4", "Busca linear", None, "olha uma por uma", 'achou = "7♥" in mao', "python", None, "linear"),
-        ("5", "Custo O(n)", None, "dobra a mão, dobra o tempo", "passos = len(mao)  # O(n)", "python", 5, "custo"),
+        ("5", "Custo O(n)", None, "dobra a mão, dobra o tempo", "passos = sum(1 for _ in mao)  # O(n)", "python", 5, "custo"),
         ("6", "Inserção", None, "como quem arruma a mão", "while i > 0 and v[i-1] > x:\n    v[i] = v[i-1]; i -= 1", "python", 14, "insercao"),
         ("7", "Busca binária", None, "corta a mesa ao meio", "meio = (ini + fim) // 2", "python", 16, "binaria"),
         ("8", "Recursão", None, "um problema dentro do outro", "def conta(n):\n    return 0 if n == 0 else 1 + conta(n - 1)", "python", 19, "recursao"),

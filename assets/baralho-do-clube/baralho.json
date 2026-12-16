@@ -530,7 +530,7 @@
    "conceito": "Custo O(n)",
    "titulo": "Custo O(n)",
    "frase": "dobra a mão, dobra o tempo",
-   "codigo": "passos = len(mao)  # O(n)",
+   "codigo": "passos = sum(1 for _ in mao)  # O(n)",
    "linguagem": "python",
    "dificuldade": 2,
    "aula": 5,

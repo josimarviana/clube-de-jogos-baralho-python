@@ -11,7 +11,12 @@ jobs:
       - run: pip install pytest
       - name: Os testes de todas as aulas rodam (as falhas do que ainda não foi escrito são esperadas)
         run: python -m pytest tests || true
-      - name: O kit do Baralho do Clube está completo
-        run: python -m pytest tests/kit
+      - name: O kit do Baralho do Clube está completo (com o carregador no Pygame)
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          pip install pygame
+          python -m pytest tests/kit
       - name: As aulas marcadas em aulas-feitas.txt passam
         run: bash tests/confere-aulas.sh

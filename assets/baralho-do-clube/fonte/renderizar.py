@@ -41,9 +41,11 @@ justify-content:center;align-content:center;page-break-after:always;position:rel
     capa = ('<section class="capa"><h1 style="font-size:26pt;margin:0 0 6mm">Baralho do Clube</h1>'
             "<p>Clube de Jogos do Córrego Rico · Estruturas de Dados em Python</p>"
             "<p>54 cartas (52 + 2 coringas) em 63 × 88 mm. Imprima em A4, papel de 240 g ou mais, em tamanho real (100%, sem ajustar à página), "
-            "frente e verso virando pela borda longa. Corte pelas marcas cinzas.</p>"
+            "frente e verso virando pela borda longa. Esta capa ocupa a primeira folha, com o verso em branco. Corte pelas marcas cinzas.</p>"
             "<p>♠ algoritmos · ♥ orientação a objetos · ♣ estruturas de dados · ♦ engenharia de software</p>"
-            "<p>Texto e arte: Josimar Viana Silva, licença CC BY 4.0.</p></section>")
+            "<p>Texto e arte: Josimar Viana Silva, licença CC BY 4.0.</p></section>"
+            # página em branco: a capa fica sozinha na primeira folha e cada frente cai no verso certo em duplex
+            '<section class="capa"></section>')
     return f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{css}</style></head><body>{capa}{''.join(blocos)}</body></html>"
 
 
