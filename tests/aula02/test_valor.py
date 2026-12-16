@@ -18,7 +18,7 @@ def test_um_as_so():
     assert pontos(["A♠"]) == 1
 
 
-@pytest.mark.parametrize("valor", ["1", "11", "Z", "*"])
+@pytest.mark.parametrize("valor", ["1", "11", "Z", "*", ""])
 def test_valor_fora_da_lista(valor):
     with pytest.raises(ValueError):
         valor_da_carta(valor)
