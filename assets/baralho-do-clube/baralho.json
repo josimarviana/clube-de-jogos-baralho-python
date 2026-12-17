@@ -133,7 +133,7 @@
    "codigo": "fila = deque(jogadores)\nvez = fila.popleft()",
    "linguagem": "python",
    "dificuldade": 2,
-   "aula": 9,
+   "aula": 6,
    "icone": "fila",
    "arquivo": "6-paus"
   },

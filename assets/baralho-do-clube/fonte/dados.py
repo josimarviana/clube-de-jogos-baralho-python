@@ -19,7 +19,7 @@ CARTAS = {
         ("3", "Dicionário", None, "cada chave, um valor", 'pontos = {"A": 1, "J": 10}', "python", None, "dicionario"),
         ("4", "Conjunto", None, "sem carta repetida", 'vistas = {"7♥", "K♠"}', "python", None, "conjunto"),
         ("5", "Pilha", None, "o último a entrar sai primeiro", "pilha.append(carta)\ntopo = pilha.pop()", "python", 7, "pilha"),
-        ("6", "Fila", None, "quem chega primeiro joga", "fila = deque(jogadores)\nvez = fila.popleft()", "python", 9, "fila"),
+        ("6", "Fila", None, "quem chega primeiro joga", "fila = deque(jogadores)\nvez = fila.popleft()", "python", 6, "fila"),
         ("7", "Deque", None, "entra e sai pelas duas pontas", "monte.appendleft(carta)\nmonte.pop()", "python", None, "deque"),
         ("8", "Lista ligada", None, "cada nó aponta o próximo", "no.prox = No(carta)", "python", 11, "ligada"),
         ("9", "Lista circular", None, "a vez volta ao primeiro", "atual = atual.prox", "python", 12, "circular"),
