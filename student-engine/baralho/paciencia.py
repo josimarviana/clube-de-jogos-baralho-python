@@ -1,5 +1,5 @@
 """paciencia.py: a Paciência (Klondike). Regras de coluna e fundação (aula 07),
-colunas e fundações na mesa (aula 08), o monte de compra como fila (aula 09)
+a mesa em texto e o monte de compra como fila (aula 08), mover entre colunas e fundações
 e a Paciência jogável, com desfazer (aula 10)."""
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ class MovimentoInvalido(ValueError):
 
 
 class MesaDaPaciencia:
-    """Aulas 08 e 09. Sete colunas, quatro fundações, o monte (fila) e o descarte (pilha).
+    """Aulas 08 e 10. Sete colunas, quatro fundações, o monte (fila) e o descarte (pilha).
 
     colunas[i] vai de baixo para cima; as viradas[i] primeiras estão viradas para baixo.
     Montes têm nome: "coluna-1" a "coluna-7", "fundacao-♥" (uma por naipe), "monte", "descarte".
@@ -68,10 +68,10 @@ class MesaDaPaciencia:
         "fundacao-♥: A♥ 2♥", "monte: ...", "descarte: ..." (do fundo para o topo)."""
         raise NotImplementedError("aula 08: escreva aqui")
 
-    # ---------- aula 08 ----------
+    # ---------- aula 10 ----------
 
     def pode_mover(self, origem: str, destino: str, carta: Carta | None = None) -> bool:
-        raise NotImplementedError("aula 08: escreva aqui")
+        raise NotImplementedError("aula 10: escreva aqui")
 
     def mover(self, origem: str, destino: str, carta: Carta | None = None) -> None:
         """Move a carta (e as que estão em cima dela, numa coluna) de origem para destino.
@@ -79,11 +79,11 @@ class MesaDaPaciencia:
         Sem carta, move o topo. MovimentoInvalido se as regras não deixam.
         Uma coluna que fica sem carta aberta vira a de cima.
         """
-        raise NotImplementedError("aula 08: escreva aqui")
+        raise NotImplementedError("aula 10: escreva aqui")
 
-    # ---------- aula 09 ----------
+    # ---------- aula 08 ----------
     def pode_comprar(self) -> bool:
-        raise NotImplementedError("aula 09: escreva aqui")
+        raise NotImplementedError("aula 08: escreva aqui")
 
     def comprar(self) -> None:
         """Tira até `compra` cartas da frente do monte para o descarte.
@@ -91,10 +91,10 @@ class MesaDaPaciencia:
         Monte vazio: o descarte volta inteiro para o monte, na mesma ordem (conta uma passagem).
         MovimentoInvalido sem monte nem descarte, ou quando as passagens acabaram.
         """
-        raise NotImplementedError("aula 09: escreva aqui")
+        raise NotImplementedError("aula 08: escreva aqui")
 
     def nas_fundacoes(self) -> int:
-        raise NotImplementedError("aula 09: escreva aqui")
+        raise NotImplementedError("aula 08: escreva aqui")
 
 
 class Paciencia(MotorBase):

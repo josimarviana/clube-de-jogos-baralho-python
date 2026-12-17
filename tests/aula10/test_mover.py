@@ -1,11 +1,9 @@
-"""Aula 08. A mesa da Paciência: mover entre colunas e fundações."""
-from collections import Counter
+"""Aula 10. A mesa da Paciência: mover entre colunas e fundações."""
 from pathlib import Path
 
 import pytest
 from apoio import c, cs
 
-from baralho.cartas import novo_baralho
 from baralho.paciencia import REGRAS, MesaDaPaciencia, MovimentoInvalido
 
 ESTADO = (Path(__file__).parents[2] / "examples" / "estados" / "paciencia-meio.txt").read_text(encoding="utf-8")
@@ -14,15 +12,6 @@ ESTADO = (Path(__file__).parents[2] / "examples" / "estados" / "paciencia-meio.t
 @pytest.fixture(params=list(REGRAS))
 def mesa(request):
     return MesaDaPaciencia.de_texto(ESTADO, REGRAS[request.param])
-
-
-def todas(mesa):
-    return (sum(mesa.colunas, []) + sum(mesa.fundacoes.values(), []) + list(mesa.monte) + mesa.descarte)
-
-
-def test_le_o_estado(mesa):
-    assert Counter(todas(mesa)) == Counter(novo_baralho())
-    assert mesa.viradas[2] == 2 and mesa.colunas[2][-1] == c("6♠") and mesa.nas_fundacoes() == 4
 
 
 def test_mover_valido(mesa):

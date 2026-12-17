@@ -149,7 +149,7 @@
    "codigo": "monte.appendleft(carta)\nmonte.pop()",
    "linguagem": "python",
    "dificuldade": 2,
-   "aula": null,
+   "aula": 8,
    "icone": "deque",
    "arquivo": "7-paus"
   },
