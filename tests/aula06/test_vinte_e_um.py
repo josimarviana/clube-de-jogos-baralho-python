@@ -41,3 +41,32 @@ def test_pedir_depois_de_parar(regras):
 def test_partidas_aleatorias(regras):
     for semente in range(10):
         partida_aleatoria(VinteEUm(regras, semente), semente)
+
+
+def test_sapato_e_fila(regras):
+    m = VinteEUm(regras, 3)
+    assert len(m.sapato) + 4 == regras.cartas_por_baralho * regras.baralhos
+    primeira, segunda = m.sapato[0], m.sapato[1]
+    m.jogar(Jogada(0, "pedir"))
+    assert m.mao[-1] == primeira, "a carta pedida sai da frente do sapato"
+    assert m.sapato[0] == segunda
+
+
+def test_pagamento(regras):
+    def mesa(jogador, banca):
+        m = VinteEUm(regras, 0)
+        m.mao, m.banca = cs(jogador), cs(banca)
+        m.jogar(Jogada(0, "parar"))
+        return m
+
+    assert mesa("A♠ K♥", "10♦ 7♣").pagamento(10) == 15, "o 21 de duas cartas paga 3 para 2"
+    assert mesa("5♠ 6♥ K♦", "10♦ 7♣").pagamento(10) == 10, "o 21 de três cartas paga 1 para 1"
+    assert mesa("K♥ 7♠", "10♦ 7♣").pagamento(10) == 0, "empate: a aposta volta"
+    assert mesa("K♥ 6♠", "10♦ 7♣").pagamento(10) == -10
+
+
+def test_pagamento_antes_do_fim(regras):
+    m = VinteEUm(regras, 2)
+    with pytest.raises(ValueError):
+        m.pagamento(10)
+    assert m.situacao().terminou is False
