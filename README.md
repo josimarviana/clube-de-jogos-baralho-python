@@ -1,6 +1,6 @@
 # Clube de Jogos: baralho em Python
 
-Repositório do livro **Estruturas de Dados em Python**, com o subtítulo *Aprenda estruturas de dados construindo jogos de baralho*, da série Clube de Jogos do Córrego Rico, de Josimar Viana Silva. O livro e as aulas estão em <https://aulas.appdahora.com.br>.
+Repositório do livro **Estruturas de Dados em Python**, com o subtítulo *Aprenda estruturas de dados construindo jogos de baralho*, da série Clube de Jogos do Córrego Rico, de Josimar Viana Silva. O livro e as aulas estão em <https://cursos.corregorico.com.br>.
 
 Você não recebe os jogos prontos. Recebe as regras, o contrato e os testes de cada aula, e constrói os jogos com as suas estruturas: lista, pilha, fila, lista ligada, árvore, hash, multiconjunto e heap.
 
