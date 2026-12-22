@@ -15,16 +15,22 @@ class No:
 
 
 class Roda:
-    """Aula 11. Lista simplesmente encadeada: inserir no fim, percorrer, remover."""
+    """Aula 11. Lista simplesmente encadeada: inserir no fim, percorrer, remover.
+
+    inicio guarda o primeiro nó e _fim o último (None na roda vazia); _tamanho conta os nós.
+    """
 
     def __init__(self) -> None:
         raise NotImplementedError("aula 11: escreva aqui")
 
     def inserir(self, valor) -> None:
+        """Põe no fim da roda, em O(1): o _fim diz onde ligar o nó novo."""
         raise NotImplementedError("aula 11: escreva aqui")
 
     def remover(self, valor) -> None:
-        """ValueError se o valor não está na roda."""
+        """Tira o primeiro nó com o valor, ligando o anterior ao seguinte.
+
+        ValueError se o valor não está na roda."""
         raise NotImplementedError("aula 11: escreva aqui")
 
     def __iter__(self):
