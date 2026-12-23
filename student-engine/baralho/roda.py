@@ -43,16 +43,34 @@ class Roda:
         raise NotImplementedError("aula 11: escreva aqui")
 
 
+class IteradorDaRoda:
+    """Aula 12. Uma volta pela roda circular, começando por quem tem a vez.
+
+    Cada for pede um iterador novo à roda (iter), e o iterador guarda onde está e quantos faltam.
+    """
+
+    def __init__(self, primeiro: "No | None", quantos: int) -> None:
+        raise NotImplementedError("aula 12: escreva aqui")
+
+    def __iter__(self) -> "IteradorDaRoda":
+        raise NotImplementedError("aula 12: escreva aqui")
+
+    def __next__(self):
+        raise NotImplementedError("aula 12: escreva aqui")
+
+
 class RodaCircular:
     """Aula 12. Lista circular: o último aponta para o primeiro e a vez gira.
 
-    atual é quem tem a vez; inserir põe o novo logo antes de atual (no fim da volta).
+    _ultimo guarda o nó de quem joga por último na volta (None na roda vazia); quem tem a vez
+    é o seguinte dele, _ultimo.proximo. inserir põe o novo no fim da volta, logo antes da vez.
     """
 
     def __init__(self, valores=()) -> None:
         raise NotImplementedError("aula 12: escreva aqui")
 
     def inserir(self, valor) -> None:
+        """Põe no fim da volta, em O(1): entre o _ultimo e quem tem a vez."""
         raise NotImplementedError("aula 12: escreva aqui")
 
     @property
@@ -69,8 +87,8 @@ class RodaCircular:
         RodaVazia se a roda está vazia; ValueError se o valor não está nela."""
         raise NotImplementedError("aula 12: escreva aqui")
 
-    def __iter__(self):
-        """Uma volta, começando por quem tem a vez."""
+    def __iter__(self) -> IteradorDaRoda:
+        """Uma volta, começando por quem tem a vez: um iterador novo a cada pedido."""
         raise NotImplementedError("aula 12: escreva aqui")
 
     def __len__(self) -> int:
@@ -82,6 +100,10 @@ class RodaDupla(RodaCircular):
     e a roda pode girar nos dois sentidos (inverter)."""
 
     def __init__(self, valores=()) -> None:
+        raise NotImplementedError("aula 13: escreva aqui")
+
+    @property
+    def atual(self):
         raise NotImplementedError("aula 13: escreva aqui")
 
     def inserir(self, valor) -> None:
