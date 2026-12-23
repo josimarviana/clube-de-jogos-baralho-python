@@ -12,10 +12,18 @@ def chave_da_carta(carta: Carta) -> tuple[int, int]:
     raise NotImplementedError("aula 14: escreva aqui")
 
 
-def ordenar_por_insercao(mao: list[Carta], repetidas: bool = False) -> list[Carta]:
+def chave_por_valor(carta: Carta) -> tuple[int, int]:
+    """Aula 14. A outra ordem de arrumar a mão: por valor (do A ao K), e dentro dele por
+    naipe (♣ ♥ ♠ ♦). Os coringas vão para o fim."""
+    raise NotImplementedError("aula 14: escreva aqui")
+
+
+def ordenar_por_insercao(mao: list[Carta], repetidas: bool = False,
+                         key=chave_da_carta) -> list[Carta]:
     """Aula 14. Devolve uma lista nova, arrumada por inserção (a mão não muda).
 
-    ValueError se uma carta aparece duas vezes e repetidas é False (um baralho só)."""
+    key diz por que ordem arrumar, como no sorted. É estável: quem empata fica na ordem em
+    que chegou. ValueError se uma carta aparece duas vezes e repetidas é False (um baralho só)."""
     raise NotImplementedError("aula 14: escreva aqui")
 
 
