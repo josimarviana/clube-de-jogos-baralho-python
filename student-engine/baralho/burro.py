@@ -3,6 +3,7 @@
 Quem sai joga uma carta e os outros seguem o naipe. Quem não tem o naipe compra
 (até ter, ou uma só, conforme a regra); sem monte, passa. A maior do naipe leva a
 vaza e sai na próxima. Quem fica sem cartas sai da roda; o último com cartas é o burro.
+A vez gira numa RodaDupla (roda.py) com quem ainda tem cartas, na ordem da mesa.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from dataclasses import dataclass
 from contrato import Carta, Jogada, Regras, Situacao, Visao
 from .cartas import novo_baralho
 from .motor_base import MotorBase
+from .roda import RodaDupla
 
 ORDEM_BURRO = ("2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A")
 
