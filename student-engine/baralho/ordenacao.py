@@ -27,11 +27,21 @@ def ordenar_por_insercao(mao: list[Carta], repetidas: bool = False,
     raise NotImplementedError("aula 14: escreva aqui")
 
 
+def juntar(esquerda: list, direita: list, key=chave_da_carta) -> list:
+    """Aula 15. Junta duas listas que já estão em ordem numa lista nova, também em ordem.
+
+    Só olha a primeira de cada lista que ainda não saiu: no máximo n - 1 comparações. No
+    empate, sai a da esquerda, e por isso o merge_sort é estável."""
+    raise NotImplementedError("aula 15: escreva aqui")
+
+
 def merge_sort(lista: list, key=chave_da_carta) -> list:
-    """Aula 15. Ordenação por intercalação: O(n log n) sempre, e estável. Devolve lista nova."""
+    """Aula 15. Divide ao meio, ordena cada metade e junta: O(n log n) sempre, e estável.
+    Devolve uma lista nova (a recebida não muda)."""
     raise NotImplementedError("aula 15: escreva aqui")
 
 
 def quick_sort(lista: list, key=chave_da_carta) -> list:
-    """Aula 15. Quicksort com o pivô do meio: O(n log n) em média. Devolve lista nova."""
+    """Aula 15. Separa em menores, iguais e maiores que o pivô, o item do meio da lista, e
+    ordena os dois lados: O(n log n) em média, O(n²) no pior caso. Devolve uma lista nova."""
     raise NotImplementedError("aula 15: escreva aqui")
