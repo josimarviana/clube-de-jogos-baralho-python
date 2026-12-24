@@ -20,6 +20,7 @@ def eh_sequencia(cartas: list[Carta]) -> bool:
 
 
 def eh_jogo(cartas: list[Carta]) -> bool:
+    """Aula 17. Um jogo da Cacheta: trinca ou sequência."""
     raise NotImplementedError("aula 17: escreva aqui")
 
 
