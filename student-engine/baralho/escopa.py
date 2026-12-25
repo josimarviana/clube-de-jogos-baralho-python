@@ -30,13 +30,20 @@ REGRAS = {
 
 
 def valor_na_escopa(carta: Carta) -> int:
-    """A = 1, 2 a 7 pelo número, Q = 8, J = 9, K = 10. ValueError fora do baralho de 40."""
+    """Aula 19. A = 1, 2 a 7 pelo número, Q = 8, J = 9, K = 10. ValueError fora do baralho de 40."""
+    raise NotImplementedError("aula 19: escreva aqui")
+
+
+def soma_na_escopa(cartas: list[Carta]) -> int:
+    """Aula 19. A soma dos valores na escopa: a primeira carta mais a soma do resto.
+    A lista vazia soma 0. Não muda a lista recebida."""
     raise NotImplementedError("aula 19: escreva aqui")
 
 
 def contar_combinacoes(mesa: list[Carta]) -> int:
     """Aula 19. Quantos grupos não vazios dá para formar com as cartas da mesa (2^n − 1),
-    contados por recursão: cada carta entra ou não entra."""
+    contados por recursão: cada carta entra ou não entra. Uma chamada por carta:
+    a resposta para as 40 sai na hora."""
     raise NotImplementedError("aula 19: escreva aqui")
 
 
