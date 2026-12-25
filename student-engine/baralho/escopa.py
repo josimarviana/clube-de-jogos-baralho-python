@@ -49,7 +49,8 @@ def contar_combinacoes(mesa: list[Carta]) -> int:
 
 def subconjuntos_que_somam(cartas: list[Carta], alvo: int) -> list[tuple[Carta, ...]]:
     """Aula 20. Todos os grupos não vazios de cartas cuja soma (valor na escopa) é o alvo.
-    Recursão: com a primeira carta (o alvo diminui) ou sem ela."""
+    Recursão: com a primeira carta (o alvo diminui) ou sem ela. Quando o alvo passa, desiste:
+    as 40 cartas saem em até 2 s. Não muda a lista recebida."""
     raise NotImplementedError("aula 20: escreva aqui")
 
 
