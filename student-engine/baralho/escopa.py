@@ -60,7 +60,9 @@ def capturas(carta: Carta, mesa: list[Carta], soma: int = 15) -> list[tuple[Cart
 
 
 def subconjuntos_que_somam_memo(cartas: list[Carta], alvo: int) -> list[tuple[Carta, ...]]:
-    """Aula 21. O mesmo resultado, guardando cada (posição, alvo) já resolvido."""
+    """Aula 21. Os mesmos grupos da aula 20, com um caderno: cada pergunta (posição, falta)
+    é calculada uma vez só. O caderno vale para uma mesa: outra chamada começa outro.
+    Não muda a lista recebida."""
     raise NotImplementedError("aula 21: escreva aqui")
 
 
@@ -70,6 +72,10 @@ class Escopa(MotorBase):
     Só a carta da mão: ela fica na mesa. Com cartas da mesa: a soma tem de dar 15.
     Levar a mesa inteira é escopa (menos na última jogada da rodada).
     No fim da rodada: 1 ponto por escopa, 1 para mais cartas, 1 para mais ouros e 1 para o 7♦.
+    O que sobra na mesa é de quem capturou por último.
+
+    Os testes olham e montam estes atributos: mesa e monte (listas de cartas), maos e
+    capturadas (uma lista por jogador), escopas e placar (um número por jogador) e ultimo_a_capturar.
     """
 
     def __init__(self, regras: RegrasEscopa = REGRAS["padrao"], semente: int = 0,
