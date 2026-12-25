@@ -12,7 +12,8 @@ class NoDaArvore:
 class ArvoreDeBusca:
     """Aula 22. À esquerda, os menores; à direita, os maiores (pela key).
 
-    inserir levanta ValueError se já existe um valor com a mesma chave."""
+    raiz é o primeiro nó, ou None na árvore vazia. Cada NoDaArvore tem valor, esquerda e direita.
+    inserir levanta ValueError se já existe um valor com a mesma chave, e a árvore não muda."""
 
     def __init__(self, key=chave_da_carta) -> None:
         raise NotImplementedError("aula 22: escreva aqui")
@@ -24,6 +25,14 @@ class ArvoreDeBusca:
         raise NotImplementedError("aula 22: escreva aqui")
 
     def __len__(self) -> int:
+        raise NotImplementedError("aula 22: escreva aqui")
+
+    def antes(self, valor):
+        """O valor de maior chave entre os menores que este, ou None. Ele não precisa estar na árvore."""
+        raise NotImplementedError("aula 22: escreva aqui")
+
+    def depois(self, valor):
+        """O valor de menor chave entre os maiores que este, ou None. Ele não precisa estar na árvore."""
         raise NotImplementedError("aula 22: escreva aqui")
 
     def altura(self) -> int:
