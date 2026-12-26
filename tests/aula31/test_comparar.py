@@ -1,4 +1,4 @@
-"""Aula 30. Comparar mãos, a melhor de sete e dividir o pote."""
+"""Aula 31. Comparar mãos, a melhor de sete e dividir o pote."""
 import pytest
 from apoio import cs
 

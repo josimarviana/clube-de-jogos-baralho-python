@@ -26,7 +26,7 @@ CARTAS = {
         ("10", "Multiconjunto", None, "conta as cartas repetidas", 'Counter(mao)["7♥"]', "python", 24, "multi"),
         ("J", "Árvore de busca", "Valete da Árvore", "menores à esquerda", "no = no.esq if chave < no.chave else no.dir", "python", 22, "arvore"),
         ("Q", "Tabela hash", "Dama do Hash", "acha sem procurar", "pos = hash(carta) % len(baldes)", "python", None, "hash"),
-        ("K", "Heap", "Rei do Heap", "o melhor sempre no topo", "heapq.heappush(fila, (pontos, nome))", "python", 31, "heap"),
+        ("K", "Heap", "Rei do Heap", "o melhor sempre no topo", "heapq.heappush(fila, (-pontos, nome))", "python", 30, "heap"),
     ],
     "♠": [
         ("A", "Laço", None, "carta por carta", "for carta in mao:\n    print(carta)", "python", 1, "laco"),

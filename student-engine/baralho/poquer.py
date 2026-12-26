@@ -1,11 +1,12 @@
-"""poquer.py: classificar uma mão com hash (aula 29), comparar e dividir o pote (aula 30),
-heap das melhores mãos (aula 31) e Monte Carlo com o Pôquer jogável (aula 32).
+"""poquer.py: classificar uma mão com hash (aula 29), quem está na frente e o pódio (aula 30),
+a melhor de sete e a divisão do pote (aula 31) e Monte Carlo com o Pôquer jogável (aula 32).
 
 Texas Hold'em: duas cartas fechadas para cada, flop com 3, turn e river com 1;
 vale a melhor mão de 5 entre as 7. Sem limite (ou limite fixo), com pote lateral.
 """
 from __future__ import annotations
 
+import heapq
 import random
 from collections import Counter
 from dataclasses import dataclass
@@ -13,6 +14,7 @@ from itertools import combinations
 
 from contrato import Carta, Jogada, Regras, Situacao, Visao
 from .cartas import novo_baralho
+from .heap import Heap
 from .motor_base import MotorBase
 
 CATEGORIAS = ("carta alta", "par", "dois pares", "trinca", "sequência", "flush",
@@ -84,46 +86,55 @@ def nome_da_mao(mao: list[Carta]) -> str:
 
 
 # ---------- aula 30 ----------
-def comparar_maos(a: list[Carta], b: list[Carta]) -> int:
-    """Aula 30. 1 se a mão a vence, -1 se b vence, 0 se empatam."""
-    raise NotImplementedError("aula 30: escreva aqui")
+class RankingDaMesa:
+    """Aula 30. Quem está na frente agora, com gente entrando e saindo o tempo todo.
+
+    Usa o Heap do heap.py. Quem corre só é riscado de um dicionário: a mão antiga fica no heap
+    e é jogada fora quando chega ao topo. Entrar e correr não podem percorrer a mesa inteira."""
+
+    def __init__(self) -> None:
+        raise NotImplementedError("aula 30: escreva aqui")
+
+    def __len__(self) -> int:
+        """Quantas pessoas estão na mesa."""
+        raise NotImplementedError("aula 30: escreva aqui")
+
+    def entrar(self, nome: str, mao: list[Carta]) -> None:
+        """A pessoa entra com esta mão. Se já estava na mesa, vale só a mão nova.
+        ValueError como em classificar, e a mesa não muda."""
+        raise NotImplementedError("aula 30: escreva aqui")
+
+    def correr(self, nome: str) -> None:
+        """A pessoa sai da mesa. KeyError se ela não estava."""
+        raise NotImplementedError("aula 30: escreva aqui")
+
+    def lider(self) -> str:
+        """Quem tem a melhor mão entre os que estão na mesa; no empate, quem entrou antes.
+        Ninguém sai por causa da pergunta. HeapVazio se a mesa está vazia."""
+        raise NotImplementedError("aula 30: escreva aqui")
 
 
-def melhor_mao(cartas: list[Carta]) -> tuple[tuple[int, ...], tuple[Carta, ...]]:
-    """Aula 30. A melhor mão de 5 entre 5 a 7 cartas: (classificação, as cinco)."""
-    raise NotImplementedError("aula 30: escreva aqui")
+def os_melhores(chegadas, k: int) -> list[str]:
+    """Aula 30. Os nomes das k melhores mãos, da melhor para a pior; no empate, a que chegou antes.
 
-
-def dividir_pote(pote: int, vencedores: int) -> list[int]:
-    """Aula 30. Divide o pote igualmente; as fichas que sobram vão, uma a uma, aos primeiros."""
+    chegadas dá pares (nome, mão), um de cada vez, e pode ser um gerador: guarde no máximo k + 1
+    mãos. Se há menos de k, devolve todas. ValueError se k é negativo."""
     raise NotImplementedError("aula 30: escreva aqui")
 
 
 # ---------- aula 31 ----------
-class HeapVazio(IndexError):
-    """Tirar de um heap sem nada."""
+def comparar_maos(a: list[Carta], b: list[Carta]) -> int:
+    """Aula 31. 1 se a mão a vence, -1 se b vence, 0 se empatam."""
+    raise NotImplementedError("aula 31: escreva aqui")
 
 
-class HeapDeMaos:
-    """Aula 31. Heap de máximo numa lista: a melhor mão fica na posição 0.
-    O pai de i está em (i - 1) // 2; os filhos, em 2i + 1 e 2i + 2."""
-
-    def __init__(self) -> None:
-        raise NotImplementedError("aula 31: escreva aqui")
-
-    def inserir(self, nome, mao: list[Carta]) -> None:
-        raise NotImplementedError("aula 31: escreva aqui")
-
-    def tirar(self):
-        """Tira e devolve (nome, mão) da melhor mão. HeapVazio se não há nada."""
-        raise NotImplementedError("aula 31: escreva aqui")
-
-    def __len__(self) -> int:
-        raise NotImplementedError("aula 31: escreva aqui")
+def melhor_mao(cartas: list[Carta]) -> tuple[tuple[int, ...], tuple[Carta, ...]]:
+    """Aula 31. A melhor mão de 5 entre 5 a 7 cartas: (classificação, as cinco)."""
+    raise NotImplementedError("aula 31: escreva aqui")
 
 
-def os_melhores(maos: dict, k: int) -> list:
-    """Aula 31. Os nomes das k melhores mãos, da melhor para a pior."""
+def dividir_pote(pote: int, vencedores: int) -> list[int]:
+    """Aula 31. Divide o pote igualmente; as fichas que sobram vão, uma a uma, aos primeiros."""
     raise NotImplementedError("aula 31: escreva aqui")
 
 

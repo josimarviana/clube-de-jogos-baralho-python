@@ -242,10 +242,10 @@
    "conceito": "Heap",
    "titulo": "Rei do Heap",
    "frase": "o melhor sempre no topo",
-   "codigo": "heapq.heappush(fila, (pontos, nome))",
+   "codigo": "heapq.heappush(fila, (-pontos, nome))",
    "linguagem": "python",
    "dificuldade": 3,
-   "aula": 31,
+   "aula": 30,
    "icone": "heap",
    "arquivo": "K-paus"
   },
