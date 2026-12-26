@@ -160,43 +160,66 @@ class TrucoInvalido(ValueError):
     """Um pedido ou uma resposta que a máquina do truco não aceita no estado em que está."""
 
 
-class MaquinaDoTruco:
-    """Aula 28. Estados do valor da mão: 1 → 3 → 6 → 9 → 12.
+# De cada estado, o que se pode dizer e em que estado a conversa fica.
+# O par que não está na tabela não existe: ninguém responde ao que não foi pedido.
+TRANSICOES = {
+    ("calada", "pedir"): "pedida",
+    ("pedida", "pedir"): "pedida",          # aumentar: seis, nove, doze
+    ("pedida", "aceitar"): "aceita",
+    ("pedida", "correr"): "encerrada",
+    ("aceita", "pedir"): "pedida",
+}                                           # de "encerrada" e de "trancada" não sai nada
 
-    valor é o que a mão vale agora; pedido é o valor pedido e ainda não respondido.
-    Quem pediu não pede de novo: só a outra dupla aumenta (seis, nove, doze).
-    Na mão de 11 e na mão de ferro, ninguém pede truco.
-    """
+
+class MaquinaDoTruco:
+    """Aula 28. Em que pé está a conversa da mão: 1 → 3 → 6 → 9 → 12.
+
+    estado      "calada", "pedida", "aceita", "encerrada" ou "trancada" (mão de 11 e mão de ferro)
+    valor       o que a mão vale agora
+    pedido      o valor pedido e ainda não respondido, ou None
+    quem_pediu  a dupla que pediu por último, ou None: até a outra falar, ela não diz mais nada
+
+    Quem diz o que pode é a tabela TRANSICOES. Uma ação recusada não muda nada na máquina."""
 
     def __init__(self, regras: RegrasTruco = REGRAS["padrao"], mao_de_onze: bool = False,
                  valor: int | None = None) -> None:
         raise NotImplementedError("aula 28: escreva aqui")
 
-    def pode_pedir(self, dupla_: int) -> bool:
+    def seguinte(self) -> int | None:
+        """O próximo valor da escada, contado do pedido (se há um) ou do valor da mão; None no fim."""
+        raise NotImplementedError("aula 28: escreva aqui")
+
+    def pode(self, acao: str, dupla_: int) -> bool:
+        """Se a dupla pode "pedir", "aceitar" ou "correr" agora."""
         raise NotImplementedError("aula 28: escreva aqui")
 
     def pedir(self, dupla_: int) -> int:
-        """A dupla pede (truco) ou aumenta (seis, nove, doze). Devolve o valor pedido."""
+        """A dupla pede truco ou aumenta (seis, nove, doze). Devolve o valor pedido.
+
+        Aumentar aceita o pedido anterior: se a outra correr, é ele que vale."""
         raise NotImplementedError("aula 28: escreva aqui")
 
     def aceitar(self, dupla_: int) -> None:
+        """A mão passa a valer o que foi pedido."""
         raise NotImplementedError("aula 28: escreva aqui")
 
     def correr(self, dupla_: int) -> int:
-        """A dupla corre: a mão acaba e a outra dupla ganha o valor de antes do pedido."""
+        """A mão acaba. Devolve quanto a outra dupla ganha: o valor de antes do pedido."""
         raise NotImplementedError("aula 28: escreva aqui")
 
 
 class JogadorDoTruco:
     """Aula 28. A IA do autor, uma árvore de decisão pequena:
 
-    pediram truco? com manilha aceita (com o zap aumenta), sem manilha corre.
-    pode pedir e tem o zap? pede. Senão, joga a carta mais forte."""
+    pediram? com o zap, aumenta (se der) ou aceita; com outra manilha, aceita;
+             com pelo menos `boas` cartas entre A, 2 e 3, aceita; senão, corre.
+    é a vez? com o zap, pede; senão, joga a carta mais forte."""
 
-    def __init__(self, regras: RegrasTruco = REGRAS["padrao"]) -> None:
+    def __init__(self, regras: RegrasTruco = REGRAS["padrao"], boas: int = 2) -> None:
         raise NotImplementedError("aula 28: escreva aqui")
 
     def escolher(self, visao: Visao, jogadas: list[Jogada]) -> Jogada:
+        """Recebe só a visão: a IA também não sabe as cartas do parceiro."""
         raise NotImplementedError("aula 28: escreva aqui")
 
 
