@@ -20,6 +20,16 @@ CATEGORIAS = ("carta alta", "par", "dois pares", "trinca", "sequência", "flush"
 NUMERO = {"2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "10": 10,
           "J": 11, "Q": 12, "K": 13, "A": 14}
 
+# Quantas cartas há de cada valor, do maior grupo para o menor. Só cabem seis formas em 5 cartas.
+FORMAS = {
+    (4, 1): "quadra",
+    (3, 2): "full house",
+    (3, 1, 1): "trinca",
+    (2, 2, 1): "dois pares",
+    (2, 1, 1, 1): "par",
+    (1, 1, 1, 1, 1): "carta alta",   # ou sequência, flush, straight flush
+}
+
 
 @dataclass(frozen=True)
 class RegrasPoquer(Regras):
@@ -39,16 +49,37 @@ REGRAS = {
 
 
 # ---------- aula 29 ----------
+def chave_da_mao(mao: list[Carta]) -> tuple[tuple[int, ...], bool]:
+    """Aula 29. O que importa numa mão de 5 cartas: (os números do maior para o menor,
+    é tudo do mesmo naipe?). Não depende da ordem das cartas nem de qual é o naipe.
+
+    ValueError se a mão não tem 5 cartas diferentes ou tem coringa."""
+    raise NotImplementedError("aula 29: escreva aqui")
+
+
+def forma(numeros) -> tuple[int, ...]:
+    """Aula 29. Quantas cartas há de cada valor, do maior grupo para o menor:
+    (7, 7, 7, 2, 2) tem a forma (3, 2)."""
+    raise NotImplementedError("aula 29: escreva aqui")
+
+
+def alto_da_sequencia(numeros) -> int | None:
+    """Aula 29. A carta mais alta, se os 5 números são seguidos; senão, None.
+    O ás também vale 1: em A 2 3 4 5, a mais alta é o 5. Não dá a volta (Q K A 2 3)."""
+    raise NotImplementedError("aula 29: escreva aqui")
+
+
 def classificar(mao: list[Carta]) -> tuple[int, ...]:
     """Aula 29. (categoria, desempates...) de uma mão de 5 cartas; maior é melhor.
 
-    A categoria é o índice em CATEGORIAS. Conta os valores num dicionário (Counter):
-    os grupos de iguais dizem par, trinca, full house e quadra. A-2-3-4-5 é sequência
-    com o 5 no alto. ValueError se a mão não tem 5 cartas diferentes ou tem coringa."""
+    A categoria é o índice em CATEGORIAS. Os desempates são os números, do maior grupo para
+    o menor e, no mesmo tamanho, do maior para o menor: 7 7 7 2 2 é (6, 7, 2). Na sequência,
+    só a carta mais alta. ValueError como em chave_da_mao."""
     raise NotImplementedError("aula 29: escreva aqui")
 
 
 def nome_da_mao(mao: list[Carta]) -> str:
+    """Aula 29. O nome da categoria: "par", "full house"..."""
     raise NotImplementedError("aula 29: escreva aqui")
 
 
