@@ -1,5 +1,5 @@
 """truco.py: a roda em duplas e a visão de cada um (aula 26), o comparador com manilha e quem
-vence a mão (aula 27), a máquina de estados das apostas, a árvore de decisão e o Truco (aula 28).
+leva a vaza e a mão (aula 27), a máquina de estados das apostas, a árvore de decisão e o Truco (aula 28).
 
 Padrão: truco mineiro, quatro jogadores em duplas (0 e 2 contra 1 e 3), baralho de 40,
 manilhas fixas (4♣ zap, 7♥ copas, A♠ espadilha, 7♦ pica-fumo), a mão vale 1 tento,
@@ -32,6 +32,11 @@ class RegrasTruco(Regras):
     valor_mao_de: int = 3            # quanto vale a mão de 11 que a dupla aceita jogar
     escada: tuple[int, ...] = (3, 6, 9, 12)
     meta: int = 12
+
+    def __post_init__(self) -> None:
+        """Um dado também tem erro de digitação: melhor recusar aqui do que no meio da partida."""
+        if self.manilha not in ("fixa", "vira"):
+            raise ValueError(f"manilha é 'fixa' ou 'vira', e não {self.manilha!r}")
 
 
 REGRAS = {
@@ -111,7 +116,7 @@ def visao_da_mao(jogador: int, vez: int | None, maos: list[list[Carta]], na_mesa
 
 # ---------- aula 27 ----------
 def valor_da_manilha(vira: Carta) -> str:
-    """No paulista, a manilha é o valor seguinte ao da vira (depois do 3 vem o 4)."""
+    """Aula 27. No paulista, a manilha é o valor seguinte ao da vira (depois do 3 vem o 4)."""
     raise NotImplementedError("aula 27: escreva aqui")
 
 
@@ -128,11 +133,21 @@ def comparar(a: Carta, b: Carta, regras: RegrasTruco = REGRAS["padrao"], vira: C
 
 
 def eh_manilha(carta: Carta, regras: RegrasTruco = REGRAS["padrao"], vira: Carta | None = None) -> bool:
+    """Aula 27. Se a carta é uma das quatro manilhas, pela regra e pela vira."""
+    raise NotImplementedError("aula 27: escreva aqui")
+
+
+def quem_leva(vaza: list[tuple[int, Carta]], regras: RegrasTruco = REGRAS["padrao"],
+              vira: Carta | None = None) -> int | None:
+    """Aula 27. O jogador que leva a vaza, ou None se ela cangou (empate entre as duplas).
+
+    vaza traz pares (quem jogou, carta), na ordem da mesa. Se as cartas mais fortes são da
+    mesma dupla, não é empate: leva quem jogou a primeira delas. ValueError na vaza vazia."""
     raise NotImplementedError("aula 27: escreva aqui")
 
 
 def vencedor_da_mao(resultados: list[int | None]) -> int | None | str:
-    """Dupla que ganhou a mão pelas vazas (None = empate em cada vaza), None se ninguém
+    """Aula 27. Dupla que ganhou a mão pelas vazas (None = empate em cada vaza), None se ninguém
     ganhou (as três empataram) ou "segue" se a mão continua.
 
     Duas vazas ganham. Empatou a primeira, decide a próxima que tiver vencedor.
