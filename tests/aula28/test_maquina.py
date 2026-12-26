@@ -1,7 +1,7 @@
-"""Aula 27. A máquina de estados do truco."""
+"""Aula 28. A máquina de estados do truco."""
 import pytest
 
-from baralho.truco import REGRAS, MaquinaDoTruco, Truco, TrucoInvalido, vencedor_da_mao
+from baralho.truco import REGRAS, MaquinaDoTruco, Truco, TrucoInvalido
 
 
 def test_truco_seis_nove_doze():
@@ -44,10 +44,3 @@ def test_mao_de_11_no_jogo(nome):
     t._nova_mao()
     assert {j.tipo for j in t.jogadas_legais()} == {"aceitar", "correr"}
     assert t.vez() % 2 == 0
-
-
-@pytest.mark.parametrize("resultados, esperado", [([0, 0], 0), ([1, 0, 1], 1), ([None, 1], 1),
-                                                  ([0, None], 0), ([None, None, None], None),
-                                                  ([0], "segue"), ([0, 1], "segue")])
-def test_vencedor_da_mao(resultados, esperado):
-    assert vencedor_da_mao(resultados) == esperado

@@ -1,4 +1,4 @@
-"""Aula 26. A força das cartas do truco e a comparação."""
+"""Aula 27. A força das cartas do truco e a comparação."""
 import pytest
 from apoio import c, cs
 

@@ -14,7 +14,7 @@ Você não recebe os jogos prontos. Recebe as regras, o contrato e os testes de 
 | 14 a 18 | Cacheta | ordenação, busca binária, backtracking |
 | 19 a 21 | Escopa | recursão, subconjuntos, memoização |
 | 22 a 25 | Buraco | árvore de busca, multiconjunto |
-| 26 a 28 | Truco | comparação, máquina de estados, árvore de decisão |
+| 26 a 28 | Truco | roda em duplas, comparação, máquina de estados, árvore de decisão |
 | 29 a 32 | Pôquer | hash, heap, Monte Carlo |
 
 Cada jogo tem um dicionário `REGRAS` com as variações (por exemplo, a Paciência de uma em uma carta, ou o truco paulista com vira). Os testes rodam com todas.
