@@ -1,4 +1,4 @@
-"""Aula 32. Monte Carlo: a chance de vencer, e o Pôquer jogável."""
+"""Aula 32. O Pôquer jogável."""
 import random
 
 import pytest
@@ -13,16 +13,9 @@ def regras(request):
     return REGRAS[request.param]
 
 
-def test_estimativa_estavel_com_semente(regras):
-    m = Poquer(regras, 1, jogadores=3)
-    a = chance_de_vencer(m, 0, random.Random(5), 100)
-    b = chance_de_vencer(m, 0, random.Random(5), 100)
-    assert a == b and 0 <= a <= 1
-
-
-def test_so_um_adversario(regras):
-    m = Poquer(regras, 2, jogadores=2)
-    chance = chance_de_vencer(m, 0, random.Random(9), 300)
+def test_a_chance_sai_so_do_que_a_pessoa_ve(regras):
+    v = Poquer(regras, 2, jogadores=2).visao(0)
+    chance = chance_de_vencer(list(v.mao), list(v.mesa["mesa"]), 1, random.Random(9), 300)
     assert 0.1 < chance < 0.9
 
 

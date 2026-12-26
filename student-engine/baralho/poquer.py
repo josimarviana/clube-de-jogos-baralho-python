@@ -1,5 +1,5 @@
 """poquer.py: classificar uma mão com hash (aula 29), quem está na frente e o pódio (aula 30),
-a melhor de sete e a divisão do pote (aula 31) e Monte Carlo com o Pôquer jogável (aula 32).
+a melhor de sete, a divisão do pote e Monte Carlo (aula 31) e o Pôquer jogável (aula 32).
 
 Texas Hold'em: duas cartas fechadas para cada, flop com 3, turn e river com 1;
 vale a melhor mão de 5 entre as 7. Sem limite (ou limite fixo), com pote lateral.
@@ -138,13 +138,33 @@ def dividir_pote(pote: int, vencedores: int) -> list[int]:
     raise NotImplementedError("aula 31: escreva aqui")
 
 
+def chance_de_vencer(mao: list[Carta], mesa: list[Carta], rivais: int,
+                     rng: random.Random, amostras: int = 1000) -> float:
+    """Aula 31. Monte Carlo: a chance, de 0 a 1, de a mão de 2 cartas ganhar de `rivais` pessoas.
+
+    mesa tem de 0 a 5 cartas abertas. Em cada amostra, sorteie com o rng, sem repetir e só entre as
+    cartas que a pessoa não vê, o resto da mesa e as duas cartas de cada rival. No empate, conta a
+    parte dela no pote: 1/2 entre dois, 1/3 entre três.
+    ValueError se a mão não tem 2 cartas, a mesa tem mais de 5, alguma se repete, não há rival,
+    há rivais demais para o baralho ou amostras < 1."""
+    raise NotImplementedError("aula 31: escreva aqui")
+
+
+def chance_exata(mao: list[Carta], mesa: list[Carta]) -> float:
+    """Aula 31. A mesma chance contra um rival, sem sorteio: passa por todas as mesas e todos os pares.
+
+    Com as 5 cartas abertas são 990 casos; com 4, 45.540. Com menos, não acaba a tempo.
+    ValueError como em chance_de_vencer."""
+    raise NotImplementedError("aula 31: escreva aqui")
+
+
+def margem(amostras: int) -> float:
+    """Aula 31. Quanto a estimativa pode errar, para mais ou para menos, em pelo menos 95 de cada 100 vezes:
+    1 / raiz de amostras. ValueError se amostras < 1."""
+    raise NotImplementedError("aula 31: escreva aqui")
+
+
 # ---------- aula 32 ----------
-def chance_de_vencer(motor: "Poquer", jogador: int, rng: random.Random, amostras: int = 200) -> float:
-    """Aula 32. Monte Carlo: em cada amostra (que só embaralha as cartas que o jogador não vê),
-    completa a mesa e confere se a mão dele vence os que não correram. Empate conta a fração."""
-    raise NotImplementedError("aula 32: escreva aqui")
-
-
 class Poquer(MotorBase):
     """Aula 32. Texas Hold'em. Jogadas: "correr", "passar", "pagar" e "apostar N",
     em que N é até quanto vai a aposta do jogador nesta rodada (apostar ou aumentar).
