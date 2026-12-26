@@ -46,17 +46,20 @@ REGRAS = {
 
 
 def pontos_da_carta(carta: Carta, regras: RegrasBuraco = REGRAS["padrao"]) -> int:
+    """Aula 25. O valor está nas regras. O 2 vale o mesmo, faça ele de 2 ou de curinga."""
     raise NotImplementedError("aula 25: escreva aqui")
 
 
 def avaliar_jogo(cartas: list[Carta]) -> tuple[bool, bool]:
-    """Aula 25. (é jogo?, é limpo?). Jogo: 3 ou mais cartas em sequência do mesmo naipe
-    (o ás vale antes do 2 ou depois do K) ou em trinca do mesmo valor, com no máximo um
-    curinga (2 ou coringa). Um 2 no lugar dele, na sequência do seu naipe, não é curinga."""
+    """Aula 25. (é jogo?, é limpo?). Jogo: 3 ou mais cartas em trinca do mesmo valor, ou em
+    sequência do mesmo naipe (até 13; o ás vale antes do 2 ou depois do K), com no máximo um
+    curinga (2 ou coringa). Um 2 no lugar dele, na sequência do seu naipe, não é curinga.
+    A ordem das cartas na lista não importa, e a lista recebida não muda."""
     raise NotImplementedError("aula 25: escreva aqui")
 
 
 def eh_canastra(cartas: list[Carta]) -> bool:
+    """Aula 25. Um jogo de 7 cartas ou mais."""
     raise NotImplementedError("aula 25: escreva aqui")
 
 
@@ -66,6 +69,7 @@ def pontos_do_jogo(cartas: list[Carta], regras: RegrasBuraco = REGRAS["padrao"])
 
 
 def dupla(jogador: int) -> int:
+    """Aula 25. 0 para os jogadores 0 e 2; 1 para o 1 e o 3."""
     raise NotImplementedError("aula 25: escreva aqui")
 
 
@@ -79,6 +83,11 @@ class Buraco(MotorBase):
     jogadas_legais lista jogos novos de três cartas e acréscimos de uma carta; jogos maiores
     baixados de uma vez também são legais (eh_legal confere qualquer um).
     O placar é por dupla: {0: dupla 0 e 2, 1: dupla 1 e 3}.
+
+    Os testes olham e montam estes atributos: monte e lixo (listas; a carta de cima é a última),
+    maos (uma lista por jogador), mortos (uma lista com os que ninguém pegou), jogos (por dupla,
+    uma lista de jogos), pegou_morto (por dupla), fase ("comprar" ou "baixar"), placar (por dupla),
+    rodada (a primeira é 0, e o jogador 0 começa) e bateu (a dupla que bateu, ou None).
     """
 
     def __init__(self, regras: RegrasBuraco = REGRAS["padrao"], semente: int = 0) -> None:
