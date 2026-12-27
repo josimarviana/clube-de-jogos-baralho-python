@@ -77,10 +77,46 @@ def _perguntas_paciencia(semente: int):
     ]
 
 
+def _perguntas_burro(semente: int):
+    from baralho.burro import Burro, forca_no_burro
+    from baralho.roda import RodaDupla
+    from contrato import Carta
+
+    def roda():
+        r = RodaDupla(range(3))
+        r.avancar()
+        r.remover(1)
+        return list(r) == [2, 0]
+
+    def visao():
+        v = Burro(semente=semente).visao(0)
+        return len(v.mao) == 5 and v.cartas_dos_outros == {1: 5, 2: 5, 3: 5} and len(v.mesa["monte"]) == 32
+
+    def primeira():
+        motor = Burro(semente=semente)
+        motor.jogar(motor.jogadas_legais()[0])
+        v = motor.visao(0)
+        return motor.vez() == 1 and len(v.mao) == 4 and v.extras["vaza_de"] == (0,)
+
+    return [
+        ("RodaDupla: avancar e remover", "aula 13", roda, "2 e 0 na roda"),
+        ("forca_no_burro(carta)", "aula 13",
+         lambda: forca_no_burro(Carta.de_texto("A♠")) > forca_no_burro(Carta.de_texto("K♠")), "o ás acima do rei"),
+        ("Burro.visao(0)", "aula 13", visao, "cinco cartas para cada um e 32 no monte"),
+        ("Burro.jogadas_legais()", "aula 13",
+         lambda: [j.tipo for j in Burro(semente=semente).jogadas_legais()] == ["jogar"] * 5, "as cinco cartas"),
+        ("Burro: a primeira carta", "aula 13", primeira, "a carta na vaza e a vez do seguinte"),
+        ("Burro.situacao()", "aula 13", lambda: not Burro(semente=semente).situacao().terminou, "em andamento"),
+    ]
+
+
+PERGUNTAS = {"21": _perguntas_21, "Paciência": _perguntas_paciencia, "Burro": _perguntas_burro}
+
+
 def faltas(semente: int = 0, jogo: str = "21") -> list[str]:
     """Uma linha para cada parte que falta ou que responde outra coisa. Vazia se nada falta."""
     try:
-        perguntas = (_perguntas_21 if jogo == "21" else _perguntas_paciencia)(semente)
+        perguntas = PERGUNTAS[jogo](semente)
     except Exception as erro:
         return [f"o motor não abre: {type(erro).__name__}: {erro}"]
     lista = []

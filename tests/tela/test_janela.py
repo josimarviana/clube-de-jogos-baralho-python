@@ -1,4 +1,4 @@
-"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21) e aula 10 (Paciência)."""
+"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21), aula 10 (Paciência) e aula 13 (Burro)."""
 import importlib
 import os
 import random
@@ -33,8 +33,9 @@ def jogar_partidas(quantas):
         assert j.roteiro.erro == ""
         if j.roteiro.ocupada and rng.random() < 0.8:
             continue
-        if j.botoes:
-            j.clicar(rng.choice(j.botoes)[0].center)
+        botoes = [b for b in j.botoes if b[1] != "Outro jogo"]
+        if botoes:
+            j.clicar(rng.choice(botoes)[0].center)
         else:
             j.clicar((5, 5))
         fins = sum(j.roteiro.vitorias.values())
@@ -128,7 +129,7 @@ def arrastar_partidas(quantas, jogadas):
                 assert r.motor.historico[-1] == m and len(r.motor.historico) == antes + 1
                 feitas += 1
             elif gesto < 0.7:
-                j.clicar((rng.randrange(1120), rng.randrange(640)))     # sem acertar "Jogar 21"
+                j.clicar((rng.randrange(1120), rng.randrange(640)))     # sem acertar "Outro jogo"
                 j.arrastar((rng.randrange(1120), rng.randrange(700)))
                 j.soltar((rng.randrange(1120), rng.randrange(700)))
             elif gesto < 0.75:
@@ -136,8 +137,8 @@ def arrastar_partidas(quantas, jogadas):
             else:
                 j.clicar(itens["monte", -1])
             r = j.roteiro
-            for _ in range(rng.choice([0, 1, 60])):
-                agora += 0.016
+            for _ in range(rng.choice([0, 1, 8])):
+                agora += 0.13
                 j.quadro(agora)
             assert r.erro == ""
             if not r.ocupada:
@@ -156,11 +157,77 @@ def test_a_troca_de_jogo_usa_a_mesma_janela():
     vinte_e_um.quadro(100.0)
     vinte_e_um.roteiro.apressar()
     vinte_e_um.quadro(100.1)
-    ret = next(ret for ret, texto, _ in vinte_e_um.botoes if texto == "Jogar Paciência")
+    vinte_e_um.clicar(botao(vinte_e_um, "Outro jogo"))
+    vinte_e_um.clicar(botao(vinte_e_um, "Voltar"))
+    vinte_e_um.clicar(botao(vinte_e_um, "Outro jogo"))
     pygame.event.clear()
-    pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=ret.center))
-    assert vinte_e_um.rodar() is True
+    pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=botao(vinte_e_um, "Paciência")))
+    assert vinte_e_um.rodar() is True and vinte_e_um.outro == "Paciência"
     paciencia = JanelaPaciencia(janela.criar_paciencia("padrao"), 1)
     assert paciencia.tela is vinte_e_um.tela
     paciencia.quadro(200.0)
-    assert "Jogar 21" in [texto for _, texto, _ in paciencia.botoes]
+    paciencia.clicar(botao(paciencia, "Outro jogo"))
+    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Voltar"]
+
+
+def botao(janela, texto):
+    return next(ret.center for ret, t, _ in janela.botoes if t == texto)
+
+
+def test_burro_so_com_cliques():
+    pytest.importorskip("pygame")
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    sys.path.insert(0, str(GUI))
+    from revisao import faltas
+    if faltas(jogo="Burro"):
+        pytest.skip("o motor do Burro ainda não está pronto")
+    for regra in ("padrao", "compra-uma"):
+        jogar_burro(regra, 25)
+
+
+def jogar_burro(regra, quantas):
+    """Partidas inteiras com três colegas. Em toda cena, as cartas somam 52, e nada secreto aparece."""
+    janela = importlib.import_module("janela")
+    from arrasto import LARGA
+    from mesa_burro import JanelaBurro
+    from rodada import MONTE, cena
+    j = JanelaBurro(janela.criar_burro(regra), 1)
+    rng, agora = random.Random(7), 0.0
+    for semente in range(quantas):
+        j.roteiro.nova(semente)
+        r = j.roteiro
+        for _ in range(2000):
+            agora += rng.choice([0.05, 0.4, 0.8])
+            j.quadro(agora)
+            assert r.erro == ""
+            if r.ocupada:
+                if rng.random() < 0.1:
+                    feitas = len(r.motor.historico)
+                    segue = r.so_comprando
+                    j.clicar((5, 5))
+                    assert not r.ocupada and len(r.motor.historico) == feitas or segue
+                continue
+            assert r.cena == cena(r.motor.visao(0))
+            if r.motor.situacao().terminou:
+                break
+            opcoes = r.opcoes()
+            assert opcoes and r.motor.vez() == 0
+            cartas = [i for i in j._minha_mao() if i.carta in [o.cartas[0] for o in opcoes if o.cartas]]
+            feitas = len(r.motor.historico)
+            if cartas:
+                item = rng.choice(cartas)
+                j.clicar((item.x + 5, item.y + 5))
+                assert r.motor.historico[feitas].cartas == (item.carta,)
+            elif opcoes[0].tipo == "comprar":
+                j.clicar((MONTE[0] + LARGA // 2, MONTE[1] + 50))
+                assert r.motor.historico[feitas].tipo == "comprar"
+            else:
+                j.clicar(botao(j, "Passar"))
+                assert r.motor.historico[feitas].tipo == "passar"
+            for lance in r.rodada:
+                c = lance.depois
+                assert len(c.mao) + sum(c.outros) + len(c.vaza) + c.monte + c.fora == 52
+                assert lance.tipo != "comprar" or (lance.carta is None) == (lance.quem != 0)
+        else:
+            raise AssertionError("a partida não acaba")
+    assert r.vitorias["partidas"] == quantas

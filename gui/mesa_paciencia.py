@@ -8,7 +8,7 @@ from janela import DOURADO, SUAVE, Janela
 
 
 class JanelaPaciencia(Janela):
-    jogo, outro, carta_larga, roteiro_do_jogo = "Paciência", "21", LARGA, RoteiroPaciencia
+    jogo, carta_larga, roteiro_do_jogo = "Paciência", LARGA, RoteiroPaciencia
     espera = False
 
     # ---------- o que a pessoa faz ----------

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""janela.py: a mesa do Clube, com o motor que você escreveu. Abre no 21; um botão troca para a Paciência.
+"""janela.py: a mesa do Clube, com o motor que você escreveu. Abre no 21; um botão troca de jogo.
 
   python3 gui/janela.py                  uma partida sorteada de 21
   python3 gui/janela.py paciencia        a Paciência
+  python3 gui/janela.py burro            o Burro, com três colegas
   python3 gui/janela.py -s 730           sempre a mesma partida
   python3 gui/janela.py 21 -r sapato     com seis baralhos
   python3 gui/janela.py paciencia -r uma-a-uma
@@ -45,8 +46,8 @@ SAPATO = (MESA - CARTA - 40, 265)
 
 
 class Janela:
-    """A janela do 21. A da Paciência herda dela o laço, o painel e os botões."""
-    jogo, outro, carta_larga, roteiro_do_jogo = "21", "Paciência", CARTA, Roteiro
+    """A janela do 21. As dos outros jogos herdam dela o laço, o painel e os botões."""
+    jogo, carta_larga, roteiro_do_jogo = "21", CARTA, Roteiro
     espera = True                       # com a mesa em movimento, os botões somem
 
     def __init__(self, criar, semente: int) -> None:
@@ -62,15 +63,16 @@ class Janela:
         self.sorteio = random.Random(semente)
         self.faltas = faltas(jogo=self.jogo)
         self.roteiro = self.roteiro_do_jogo(criar, semente)
-        self.trocar = False
+        self.escolhendo = False             # os botões mostram a lista de jogos
+        self.outro = ""                     # o jogo que a pessoa escolheu nela
         self.palpite = ""
         self.botoes: list[tuple[pygame.Rect, str, object]] = []
 
     # ---------- o laço ----------
     def rodar(self) -> bool:
-        """Devolve True se a pessoa pediu o outro jogo, e False se fechou a janela."""
+        """Devolve True se a pessoa pediu outro jogo, e False se fechou a janela."""
         relogio = pygame.time.Clock()
-        while not self.trocar:
+        while not self.outro:
             for evento in pygame.event.get():       # a fila de eventos, do mais velho ao mais novo
                 if evento.type == pygame.QUIT:
                     return False
@@ -136,8 +138,11 @@ class Janela:
         except Exception as erro:
             self.palpite = f"Sem palpite: {type(erro).__name__}"
 
-    def outro_jogo(self) -> None:
-        self.trocar = True
+    def escolher_jogo(self) -> None:
+        self.escolhendo = not self.escolhendo
+
+    def ir_para(self, jogo: str) -> None:
+        self.outro = jogo
 
     def _acoes(self) -> list:
         """Os botões que são deste jogo: (texto, o que fazer)."""
@@ -151,8 +156,11 @@ class Janela:
     def _listar_botoes(self) -> None:
         r = self.roteiro
         itens = []
-        if not r.ocupada or not self.espera:
-            itens = [*self._acoes(), ("Nova partida", self.nova), (f"Jogar {self.outro}", self.outro_jogo)]
+        if self.escolhendo:
+            itens = [(jogo, lambda jogo=jogo: self.ir_para(jogo)) for jogo in JOGOS if jogo != self.jogo]
+            itens.append(("Voltar", self.escolher_jogo))
+        elif not r.ocupada or not self.espera:
+            itens = [*self._acoes(), ("Nova partida", self.nova), ("Outro jogo", self.escolher_jogo)]
         x, y = MESA + 25, ALTURA - 25 - 52 * len(itens)
         self.botoes = [(pygame.Rect(x, y + 52 * i, PAINEL - 50, 44), texto, acao)
                        for i, (texto, acao) in enumerate(itens)]
@@ -267,20 +275,33 @@ def criar_paciencia(regra: str):
     return criar
 
 
+def criar_burro(regra: str):
+    def criar(semente):
+        from baralho.burro import REGRAS, Burro
+        return Burro(REGRAS[regra], semente)      # você e três colegas
+    return criar
+
+
 # jogo -> (como criar o motor, as regras, a aula dos testes)
 JOGOS = {"21": (criar_21, ("padrao", "sapato"), "aula06"),
-         "Paciência": (criar_paciencia, ("padrao", "uma-a-uma", "tres-voltas"), "aula10")}
+         "Paciência": (criar_paciencia, ("padrao", "uma-a-uma", "tres-voltas"), "aula10"),
+         "Burro": (criar_burro, ("padrao", "compra-uma"), "aula13")}
 
 
 def main() -> None:
+    from mesa_burro import JanelaBurro
     from mesa_paciencia import JanelaPaciencia
 
+    janelas = {"21": Janela, "Paciência": JanelaPaciencia, "Burro": JanelaBurro}
+    pedidos = {"21": "21", "paciencia": "Paciência", "burro": "Burro"}
+
     p = argparse.ArgumentParser(description="A mesa do Clube, com o seu motor.")
-    p.add_argument("jogo", nargs="?", choices=["21", "paciencia"], default="21")
+    p.add_argument("jogo", nargs="?", choices=list(pedidos), default="21")
     p.add_argument("-s", "--semente", type=int)
-    p.add_argument("-r", "--regra", default="padrao", help="21: padrao, sapato; paciencia: padrao, uma-a-uma, tres-voltas")
+    p.add_argument("-r", "--regra", default="padrao", 
+                   help="21: padrao, sapato; paciencia: padrao, uma-a-uma, tres-voltas; burro: padrao, compra-uma")
     a = p.parse_args()
-    jogo, regra, semente = "21" if a.jogo == "21" else "Paciência", a.regra, a.semente
+    jogo, regra, semente = pedidos[a.jogo], a.regra, a.semente
     if regra not in JOGOS[jogo][1]:
         p.error(f"no jogo {a.jogo}, a regra é uma destas: {', '.join(JOGOS[jogo][1])}")
 
@@ -292,8 +313,7 @@ def main() -> None:
         for linha in lista:
             print("  " + linha)
         try:
-            classe = Janela if jogo == "21" else JanelaPaciencia
-            janela = classe(criar(regra), random.randrange(100_000) if semente is None else semente)
+            janela = janelas[jogo](criar(regra), random.randrange(100_000) if semente is None else semente)
         except pygame.error as erro:
             sys.exit(f"Não consegui abrir a janela: {erro}")
         if not janela.rodar():
