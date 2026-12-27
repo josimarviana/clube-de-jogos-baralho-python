@@ -1,4 +1,4 @@
-"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21), aula 10 (Paciência), aula 13 (Burro), aula 18 (Cacheta) e aula 21 (Escopa)."""
+"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21), aula 10 (Paciência), aula 13 (Burro), aula 18 (Cacheta), aula 21 (Escopa) e aula 25 (Buraco)."""
 import importlib
 import os
 import random
@@ -167,7 +167,7 @@ def test_a_troca_de_jogo_usa_a_mesma_janela():
     assert paciencia.tela is vinte_e_um.tela
     paciencia.quadro(200.0)
     paciencia.clicar(botao(paciencia, "Outro jogo"))
-    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Escopa", "Cacheta", "Voltar"]
+    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Escopa", "Cacheta", "Buraco", "Voltar"]
 
 
 def botao(janela, texto):
@@ -366,3 +366,99 @@ def jogar_cacheta(regra, total, quantas):
         if r.motor.situacao().vencedores:
             assert len(r.cena.mostra) == 3 and all(r.eh_jogo(list(jogo)) for jogo in r.cena.mostra)
     assert r.vitorias["partidas"] == quantas and len(fins) > 1 and mudou > 5
+
+
+def test_buraco_so_com_o_mouse():
+    pytest.importorskip("pygame")
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    sys.path.insert(0, str(GUI))
+    from revisao import faltas
+    if faltas(jogo="Buraco"):
+        pytest.skip("o motor do Buraco ainda não está pronto")
+    for regra in ("padrao", "aberto"):
+        jogar_buraco(regra, 2)
+
+
+def juntar(motor, jogada):
+    """Se dá, um jogo maior que os da lista: a jogada com mais uma carta da mão."""
+    from dataclasses import replace
+    resto = list(motor.visao(0).mao)
+    for carta in jogada.cartas:
+        resto.remove(carta)
+    maiores = [replace(jogada, cartas=(*jogada.cartas, x)) for x in resto if x.valor not in ("2", "*")]
+    return next((m for m in maiores if motor.eh_legal(m)), jogada)
+
+
+def jogar_buraco(regra, quantas):
+    """Partidas inteiras até 3.000, ao lado da Carla. Em cada parada, as 108 cartas estão na mesa."""
+    janela = importlib.import_module("janela")
+    from arrumacao import por_naipe
+    from mesa_buraco import JanelaBuraco
+    from tentativa import LIXO, MONTE, Colega, arrumar_jogos, cena
+    j = JanelaBuraco(janela.criar_buraco(regra), 1)
+    rng, agora, vistos, fora_da_lista = random.Random(7), 0.0, set(), 0
+    eu = Colega(rng)
+
+    def tocar(ponto):
+        j.clicar(ponto)
+        j.soltar(ponto)
+
+    for semente in range(quantas):
+        j.roteiro.nova(semente)
+        r = j.roteiro
+        for _ in range(20_000):
+            agora += rng.choice([0.3, 0.7, 1.5])
+            j.quadro(agora)
+            assert r.erro == ""
+            assert sorted(map(por_naipe, r.mostrada().mao)) == sorted(por_naipe(p.carta) for p in r.minha())
+            if r.ocupada:
+                if rng.random() < 0.3:
+                    j.clicar((400, 530))
+                    assert not r.ocupada
+                continue
+            c = r.cena
+            certa = cena(r.motor.visao(0))
+            assert c == certa
+            if r.motor.situacao().terminou:
+                break
+            assert r.motor.vez() == 0
+            if rng.random() < 0.2:
+                r.arrumar_por(por_naipe)
+            legais = r.motor.jogadas_legais()
+            jogada, feitas = eu.escolher(r.motor.visao(0), legais), len(r.motor.historico)
+            if jogada.tipo in ("baixar", "comprar") and jogada.cartas:
+                jogada = juntar(r.motor, jogada)
+                fora_da_lista += jogada not in legais
+            saem, na_mao = [], list(r.na_mao())
+            for carta in jogada.cartas:
+                saem.append(next(i for i in reversed(na_mao) if i[0].carta == carta))
+                na_mao.remove(saem[-1])
+            largar = len(saem) == 1 and rng.random() < 0.5
+            alvo = (LIXO[0] + 20, LIXO[1] + 30)
+            if jogada.destino.startswith("jogo-"):
+                item = [i for i in arrumar_jogos(c.jogos[0], 0) if f"jogo-0-{i.jogo}" == jogada.destino][-1]
+                alvo = (item.x + 30, item.y + 40)
+            elif jogada.origem == "monte":
+                alvo = (MONTE[0] + 20, MONTE[1] + 30)
+            if largar:
+                _, x, y = saem[0]
+                j.clicar((x + 5, y + 60))
+                j.arrastar((400, 400))
+                j.soltar((alvo[0] - 45, alvo[1] - 10))
+            else:
+                for _, x, y in saem:
+                    tocar((x + 5, y + 60))
+                assert [p.carta for p in r.escolhidas] == list(jogada.cartas)
+                tocar(botao(j, "Abaixar um jogo") if jogada.tipo == "baixar" else alvo)
+            feita = r.motor.historico[feitas]
+            assert (feita.tipo, feita.origem, feita.destino) == (jogada.tipo, jogada.origem, jogada.destino), r.aviso
+            assert sorted(map(str, feita.cartas)) == sorted(map(str, jogada.cartas))
+            for lance in r.rodada:
+                c = lance.depois
+                vistos.add(lance.tipo)
+                na_mesa = sum(len(jogo) for dupla in c.jogos for jogo in dupla)
+                assert len(c.mao) + sum(c.outros) + c.monte + len(c.lixo) + 11 * c.mortos + na_mesa == 108
+        else:
+            raise AssertionError("a partida não acaba")
+    assert r.vitorias["partidas"] == quantas == r.vitorias["nós"] + r.vitorias["eles"]
+    assert vistos >= {"comprar", "baixar", "acrescentar", "descartar", "bater", "morto", "fechar", "dar"} and fora_da_lista

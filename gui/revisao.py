@@ -191,8 +191,49 @@ def _perguntas_cacheta(semente: int):
     ]
 
 
+def _perguntas_buraco(semente: int):
+    from baralho.buraco import Buraco, avaliar_jogo, eh_canastra, pontos_do_jogo
+    from contrato import Carta, Jogada
+
+    def cs(texto):
+        return [Carta.de_texto(t) for t in texto.split()]
+
+    def visao():
+        v = Buraco(semente=semente).visao(0)
+        montes = {m: len(c) for m, c in v.mesa.items()}
+        return (len(v.mao), v.cartas_dos_outros, montes) == (
+            11, {1: 11, 2: 11, 3: 11}, {"monte": 42, "lixo": 0, "morto-0": 11, "morto-1": 11})
+
+    def descartar():
+        motor = Buraco(semente=semente)
+        motor.jogar(motor.jogadas_legais()[0])
+        motor.jogar(next(j for j in motor.jogadas_legais() if j.tipo == "descartar"))
+        v = motor.visao(0)
+        return motor.vez() == 1 and len(v.mao) == 11 and len(v.mesa["lixo"]) == 1
+
+    def motivo():
+        motor = Buraco(semente=semente)
+        cedo = Jogada(0, "descartar", motor.visao(0).mao[:1], destino="lixo")
+        return bool(motor.motivo(cedo)) and motor.motivo(Jogada(0, "comprar", origem="monte")) is None
+
+    return [
+        ("avaliar_jogo(cartas)", "aula 25",
+         lambda: [avaliar_jogo(cs(t)) for t in ("2♥ 3♥ 4♥", "3♥ * 5♥", "3♥ 4♥ 6♠")] == [(True, True), (True, False), (False, False)],
+         "limpo, sujo e nenhum jogo"),
+        ("eh_canastra(cartas)", "aula 25",
+         lambda: eh_canastra(cs("4♥ 5♥ 6♥ 7♥ 8♥ 9♥ 10♥")) and not eh_canastra(cs("4♥ 5♥ 6♥")), "sete cartas ou mais"),
+        ("pontos_do_jogo(cartas)", "aula 25", lambda: pontos_do_jogo(cs("4♠ 5♠ 6♠ 7♠ 8♠ 9♠ 10♠")) == 250, "250 na canastra"),
+        ("Buraco.visao(0)", "aula 25", visao, "onze cartas para cada um, dois mortos e 42 no monte"),
+        ("Buraco.jogadas_legais()", "aula 25",
+         lambda: [j.origem for j in Buraco(semente=semente).jogadas_legais()] == ["monte"], "comprar do monte"),
+        ("Buraco.motivo(jogada)", "aula 25", motivo, "um motivo para descartar antes de comprar"),
+        ("Buraco: descartar", "aula 25", descartar, "uma carta no lixo e a vez do Bruno"),
+        ("Buraco.situacao()", "aula 25", lambda: not Buraco(semente=semente).situacao().terminou, "em andamento"),
+    ]
+
+
 PERGUNTAS = {"21": _perguntas_21, "Paciência": _perguntas_paciencia, "Burro": _perguntas_burro,
-             "Escopa": _perguntas_escopa, "Cacheta": _perguntas_cacheta}
+             "Escopa": _perguntas_escopa, "Cacheta": _perguntas_cacheta, "Buraco": _perguntas_buraco}
 
 
 def faltas(semente: int = 0, jogo: str = "21") -> list[str]:

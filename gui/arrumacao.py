@@ -189,38 +189,35 @@ class Pega:
     andou: bool = False
 
 
-class RoteiroCacheta(RoteiroRodada):
-    nomes, tempos = NOMES, TEMPOS
-    vazia = Cena((), (0,) * len(NOMES), 0, ())
-    cena_de, lances_de = staticmethod(cena), staticmethod(lances)
+class RoteiroMao(RoteiroRodada):
+    """A sua mão, na sua ordem, com os três gestos. O que acontece com a carta tocada ou largada,
+    cada jogo diz no tocar e no largar; quantas cartas estão chegando, no chegando."""
+    parada = staticmethod(parada)
 
     def nova(self, semente: int) -> None:
         self.ordem: list[Posta] = []
         self.guardada: list[Posta] = []         # a de antes da sua última jogada, para rever
-        self.escolhida: Posta | None = None
         self.pega: Pega | None = None
-        self.saida: tuple | None = None         # de onde a pessoa soltou a carta
         self.aviso = ""
         self._legais: list | None = None
+        self.desescolher()
         super().nova(semente)
 
-    # ---------- do motor do estudante, só quando é preciso ----------
-    @staticmethod
-    def eh_jogo(cartas) -> bool:
-        from baralho.jogos import eh_jogo
-        return eh_jogo(cartas)
+    def desescolher(self) -> None:
+        raise NotImplementedError
 
-    @staticmethod
-    def formas(mao) -> list:
-        from baralho.jogos import formas_de_bater
-        return formas_de_bater(mao)
+    def tocar(self, posta: Posta) -> None:
+        raise NotImplementedError
 
-    def tipo_de_colega(self, rng):
-        return Colega(rng, self.eh_jogo)
+    def largar(self, posta: Posta, canto: tuple) -> None:
+        raise NotImplementedError
+
+    def chegando(self) -> int:
+        raise NotImplementedError
 
     # ---------- a sua mão ----------
     def mostrada(self) -> Cena:
-        return parada(self.cena, self.passo) if self.passo else self.cena
+        return self.parada(self.cena, self.passo) if self.passo else self.cena
 
     def minha(self) -> list[Posta]:
         """As cartas que estão na sua mão agora, na sua ordem."""
@@ -228,10 +225,9 @@ class RoteiroCacheta(RoteiroRodada):
         return self.ordem
 
     def na_mao(self) -> list[tuple[Posta, int, int]]:
-        """(posta, x, y), na ordem do desenho. Enquanto uma compra sua voa, o lugar dela já está vago."""
-        minha, p = self.minha(), self.passo
-        vaga = bool(p and p.tipo == "comprar" and p.quem == EU)
-        return [(posta, x, MAO_Y) for posta, x in zip(minha, colunas(len(minha) + vaga))]
+        """(posta, x, y), na ordem do desenho. O lugar das que ainda voam para você já está vago."""
+        minha = self.minha()
+        return [(posta, x, MAO_Y) for posta, x in zip(minha, colunas(len(minha) + self.chegando()))]
 
     def arrumar_por(self, chave) -> None:
         self.ordem = sorted(self.minha(), key=lambda posta: chave(posta.carta))
@@ -264,15 +260,11 @@ class RoteiroCacheta(RoteiroRodada):
         p, self.pega = self.pega, None
         if p is None:
             return
-        if not p.andou:
-            self.escolhida = None if self.escolhida is p.posta else p.posta
+        if p.andou:
+            self.largar(p.posta, p.canto)
+        else:
+            self.tocar(p.posta)
             self.aviso = ""
-        elif self.no_lixo(p.canto):
-            self.descartar(p.posta, p.canto)
-
-    @staticmethod
-    def no_lixo(canto) -> bool:
-        return coberto(canto, NaMesa("lixo", 0, None, *LIXO)) > 0
 
     # ---------- as jogadas ----------
     def opcoes(self) -> list:
@@ -286,6 +278,69 @@ class RoteiroCacheta(RoteiroRodada):
     def da_fase(self, tipo: str) -> bool:
         return any(j.tipo == tipo for j in self.opcoes())
 
+    def jogar(self, jogada) -> None:
+        if not self.ocupada:
+            self.desescolher()
+            self.aviso = ""
+            self.guardada = list(self.minha())
+        super().jogar(jogada)
+
+    def rever(self) -> None:
+        if not self.ocupada and self.rodada and not self.minha():
+            self.ordem = list(self.guardada)    # abaixou tudo: as cartas voltam como estavam
+        self.desescolher()
+        super().rever()
+
+    # ---------- por dentro ----------
+    def _mostrar(self, antes, depois) -> None:
+        self.ordem = [Posta(carta) for carta in depois.mao]     # no começo, na ordem em que chegaram
+        super()._mostrar(antes, depois)
+
+    def _fazer(self, jogada) -> None:
+        self._legais = None
+        super()._fazer(jogada)
+
+
+class RoteiroCacheta(RoteiroMao):
+    nomes, tempos = NOMES, TEMPOS
+    vazia = Cena((), (0,) * len(NOMES), 0, ())
+    cena_de, lances_de = staticmethod(cena), staticmethod(lances)
+
+    def desescolher(self) -> None:
+        self.escolhida: Posta | None = None
+        self.saida: tuple | None = None         # de onde a pessoa soltou a carta
+
+    # ---------- do motor do estudante, só quando é preciso ----------
+    @staticmethod
+    def eh_jogo(cartas) -> bool:
+        from baralho.jogos import eh_jogo
+        return eh_jogo(cartas)
+
+    @staticmethod
+    def formas(mao) -> list:
+        from baralho.jogos import formas_de_bater
+        return formas_de_bater(mao)
+
+    def tipo_de_colega(self, rng):
+        return Colega(rng, self.eh_jogo)
+
+    # ---------- a carta tocada, a largada e a que chega ----------
+    def tocar(self, posta: Posta) -> None:
+        self.escolhida = None if self.escolhida is posta else posta
+
+    def largar(self, posta: Posta, canto: tuple) -> None:
+        if self.no_lixo(canto):
+            self.descartar(posta, canto)
+
+    def chegando(self) -> int:
+        p = self.passo
+        return int(bool(p and p.tipo == "comprar" and p.quem == EU))
+
+    @staticmethod
+    def no_lixo(canto) -> bool:
+        return coberto(canto, NaMesa("lixo", 0, None, *LIXO)) > 0
+
+    # ---------- as jogadas ----------
     def comprar(self, origem: str) -> None:
         jogada = next((j for j in self.opcoes() if (j.tipo, j.origem) == ("comprar", origem)), None)
         if jogada:
@@ -309,18 +364,6 @@ class RoteiroCacheta(RoteiroRodada):
         if not self.ocupada and not self.erro:
             self.aviso = "Sem essa carta, ainda não são três jogos"
 
-    def jogar(self, jogada) -> None:
-        if not self.ocupada:
-            self.escolhida, self.saida, self.aviso = None, None, ""
-            self.guardada = list(self.minha())
-        super().jogar(jogada)
-
-    def rever(self) -> None:
-        if not self.ocupada and self.rodada and not self.minha():
-            self.ordem = list(self.guardada)    # bateu e abaixou tudo: as cartas voltam como estavam
-        self.escolhida = self.saida = None
-        super().rever()
-
     # ---------- o que está no ar ----------
     def trajeto(self) -> list[tuple]:
         """(carta, de onde, para onde) de tudo o que se mexe agora."""
@@ -337,12 +380,7 @@ class RoteiroCacheta(RoteiroRodada):
         return [(lance.carta, de, LIXO)]
 
     # ---------- por dentro ----------
-    def _mostrar(self, antes, depois) -> None:
-        self.ordem = [Posta(carta) for carta in depois.mao]     # no começo, na ordem em que chegaram
-        super()._mostrar(antes, depois)
-
     def _fazer(self, jogada) -> None:
-        self._legais = None
         super()._fazer(jogada)
         if jogada.tipo == "bater":
             quem = jogada.jogador
