@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""janela.py: a mesa do 21, com o motor que você escreveu.
+"""janela.py: a mesa do Clube, com o motor que você escreveu. Abre no 21; um botão troca para a Paciência.
 
-  python3 gui/janela.py             uma partida sorteada
-  python3 gui/janela.py -s 730      sempre a mesma partida
-  python3 gui/janela.py -r sapato   com seis baralhos
+  python3 gui/janela.py                  uma partida sorteada de 21
+  python3 gui/janela.py paciencia        a Paciência
+  python3 gui/janela.py -s 730           sempre a mesma partida
+  python3 gui/janela.py 21 -r sapato     com seis baralhos
+  python3 gui/janela.py paciencia -r uma-a-uma
 
 Aqui só se desenha e se avisa onde foi o clique. A ordem das cartas está no roteiro.py; as regras, no motor.
 """
@@ -37,41 +39,53 @@ CREME, SUAVE, DOURADO = (247, 243, 232), (178, 207, 192), (232, 190, 90)
 
 LARGURA, ALTURA, PAINEL = 1120, 700, 290
 CARTA = 124
-CARTA_ALTA = round(CARTA * 88 / 63)
 MESA = LARGURA - PAINEL                 # onde ficam as cartas
 LINHA = {"banca": 78, MAO: 452}         # a altura de cada monte
 SAPATO = (MESA - CARTA - 40, 265)
 
 
 class Janela:
+    """A janela do 21. A da Paciência herda dela o laço, o painel e os botões."""
+    jogo, outro, carta_larga, roteiro_do_jogo = "21", "Paciência", CARTA, Roteiro
+    espera = True                       # com a mesa em movimento, os botões somem
+
     def __init__(self, criar, semente: int) -> None:
         pygame.init()
-        self.tela = pygame.display.set_mode((LARGURA, ALTURA), pygame.SCALED | pygame.RESIZABLE)
-        pygame.display.set_caption("Clube de Jogos · 21")
-        self.imagens = carregar(largura=CARTA)
+        self.tela = pygame.display.get_surface()        # ao trocar de jogo, a janela já está aberta
+        if self.tela is None:
+            self.tela = pygame.display.set_mode((LARGURA, ALTURA), pygame.SCALED | pygame.RESIZABLE)
+        pygame.display.set_caption(f"Clube de Jogos · {self.jogo}")
+        self.imagens = carregar(largura=self.carta_larga)
         self.fontes = {n: pygame.font.Font(str(RAIZ / "gui" / "fonte" / f"Inter-{p}.otf"), n)
                        for n, p in ((16, "Regular"), (19, "SemiBold"), (34, "SemiBold"))}
         self.fundo = self._fundo()
         self.sorteio = random.Random(semente)
-        self.faltas = faltas()
-        self.roteiro = Roteiro(criar, semente)
+        self.faltas = faltas(jogo=self.jogo)
+        self.roteiro = self.roteiro_do_jogo(criar, semente)
+        self.trocar = False
         self.palpite = ""
         self.botoes: list[tuple[pygame.Rect, str, object]] = []
 
     # ---------- o laço ----------
-    def rodar(self) -> None:
+    def rodar(self) -> bool:
+        """Devolve True se a pessoa pediu o outro jogo, e False se fechou a janela."""
         relogio = pygame.time.Clock()
-        while True:
+        while not self.trocar:
             for evento in pygame.event.get():       # a fila de eventos, do mais velho ao mais novo
                 if evento.type == pygame.QUIT:
-                    return
+                    return False
                 if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
                     self.clicar(evento.pos)
+                elif evento.type == pygame.MOUSEMOTION:
+                    self.arrastar(evento.pos)
+                elif evento.type == pygame.MOUSEBUTTONUP and evento.button == 1:
+                    self.soltar(evento.pos)
                 elif evento.type == pygame.KEYDOWN:
                     self.teclar(evento.unicode)
             self.quadro(time.monotonic())
             pygame.display.flip()
             relogio.tick(60)
+        return True
 
     def quadro(self, agora: float) -> None:
         self.roteiro.passar_o_tempo(agora)
@@ -89,6 +103,12 @@ class Janela:
                 acao()
                 self._listar_botoes()       # o próximo clique da fila já vê a mesa nova
                 return
+
+    def arrastar(self, ponto) -> None:
+        """No 21 não se arrasta carta."""
+
+    def soltar(self, ponto) -> None:
+        """No 21, o clique vale quando o botão desce."""
 
     def teclar(self, letra: str) -> None:
         """1, 2...: o botão com esse número, de cima para baixo."""
@@ -116,25 +136,35 @@ class Janela:
         except Exception as erro:
             self.palpite = f"Sem palpite: {type(erro).__name__}"
 
+    def outro_jogo(self) -> None:
+        self.trocar = True
+
+    def _acoes(self) -> list:
+        """Os botões que são deste jogo: (texto, o que fazer)."""
+        r = self.roteiro
+        jogadas = r.opcoes()
+        itens = [(str(j).capitalize(), lambda j=j: self.jogar(j)) for j in jogadas]
+        if jogadas:
+            itens.append(("Palpite", self.pedir_palpite))
+        return itens if r.erro else [*itens, ("Rever a jogada", r.rever)]
+
     def _listar_botoes(self) -> None:
         r = self.roteiro
         itens = []
-        if not r.ocupada:
-            jogadas = r.opcoes()
-            itens = [(str(j).capitalize(), lambda j=j: self.jogar(j)) for j in jogadas]
-            if jogadas:
-                itens.append(("Palpite", self.pedir_palpite))
-            if not r.erro:
-                itens.append(("Rever a jogada", r.rever))
-            itens.append(("Nova partida", self.nova))
+        if not r.ocupada or not self.espera:
+            itens = [*self._acoes(), ("Nova partida", self.nova), (f"Jogar {self.outro}", self.outro_jogo)]
         x, y = MESA + 25, ALTURA - 25 - 52 * len(itens)
         self.botoes = [(pygame.Rect(x, y + 52 * i, PAINEL - 50, 44), texto, acao)
                        for i, (texto, acao) in enumerate(itens)]
 
     # ---------- o desenho ----------
     def desenhar(self, agora: float) -> None:
-        r = self.roteiro
         self.tela.blit(self.fundo, (0, 0))
+        self._mesa(agora)
+        self._painel()
+
+    def _mesa(self, agora: float) -> None:
+        r = self.roteiro
         for i in range(min(4, len(r.cartas.get(r.monte_fechado, ())) if r.motor else 0)):
             self.tela.blit(self.imagens["verso"], (SAPATO[0] - 3 * i, SAPATO[1] - 3 * i))
         for monte, y in LINHA.items():
@@ -149,7 +179,6 @@ class Janela:
                     self.tela.blit(self._imagem(carta), self._lugar(monte, lugar, total))
             if r.passo and r.passo.monte == monte and r.passo.tipo == "chegar":
                 self._chegar(self._lugar(monte, r.passo.lugar, total), r.passo.carta, r.andamento(agora))
-        self._painel()
 
     def _lugar(self, monte: str, lugar: int, total: int) -> tuple[int, int]:
         """O canto da carta. Quando não cabem lado a lado, elas se cobrem."""
@@ -169,18 +198,17 @@ class Janela:
     def _virar(self, canto, de, para, t: float) -> None:
         """A carta afina até sumir e volta com a outra face."""
         imagem = self._imagem(de if t < 0.5 else para)
-        largura = max(1, round(CARTA * abs(1 - 2 * t)))
-        fina = pygame.transform.smoothscale(imagem, (largura, CARTA_ALTA))
-        self.tela.blit(fina, (canto[0] + (CARTA - largura) // 2, canto[1]))
+        largura = max(1, round(imagem.get_width() * abs(1 - 2 * t)))
+        fina = pygame.transform.smoothscale(imagem, (largura, imagem.get_height()))
+        self.tela.blit(fina, (canto[0] + (imagem.get_width() - largura) // 2, canto[1]))
 
     def _painel(self) -> None:
         r, x = self.roteiro, MESA + 25
         pygame.draw.rect(self.tela, ESCURO, (MESA, 0, PAINEL, ALTURA))
         y = self._texto(r.frase() or "...", (x, 32), 34 if len(r.frase()) < 16 else 19, CREME, PAINEL - 50)
         if 0 in r.placar:
-            y = self._texto(f"Seus pontos: {r.placar[0]}", (x, y + 14), 19, DOURADO)
-        v = r.vitorias
-        y = self._texto(f"Você {v['você']} · Banca {v['banca']} · Empates {v['empate']}", (x, y + 10), 16, SUAVE)
+            y = self._texto(self._contas()[0], (x, y + 14), 19, DOURADO)
+        y = self._texto(self._contas()[1], (x, y + 10), 16, SUAVE)
         y = self._texto(f"Partida {r.semente}", (x, y + 4), 16, SUAVE)
         if self.palpite and not r.ocupada:
             y = self._texto(self.palpite, (x, y + 14), 19, CREME, PAINEL - 50)
@@ -195,6 +223,11 @@ class Janela:
             pygame.draw.rect(self.tela, FUNDO_2 if ret.collidepoint(rato) else FUNDO_1, ret)
             pygame.draw.rect(self.tela, SUAVE, ret, 1)
             self._texto(f"{i}   {texto}", (ret.x + 14, ret.y + 10), 19)
+
+    def _contas(self) -> tuple[str, str]:
+        v = self.roteiro.vitorias
+        return (f"Seus pontos: {self.roteiro.placar.get(0)}",
+                f"Você {v['você']} · Banca {v['banca']} · Empates {v['empate']}")
 
     def _texto(self, texto: str, ponto, tamanho: int, cor=CREME, largura: int = 0) -> int:
         """Escreve, quebrando a linha na largura pedida. Devolve a altura em que parou."""
@@ -220,28 +253,55 @@ class Janela:
         return pygame.transform.smoothscale(dois, (LARGURA, ALTURA)).convert()
 
 
-def main() -> None:
-    p = argparse.ArgumentParser(description="A mesa do 21, com o seu motor.")
-    p.add_argument("-s", "--semente", type=int)
-    p.add_argument("-r", "--regra", choices=["padrao", "sapato"], default="padrao")
-    a = p.parse_args()
-
+def criar_21(regra: str):
     def criar(semente):
         from baralho.vinte_e_um import REGRAS, VinteEUm
-        return VinteEUm(REGRAS[a.regra], semente)
+        return VinteEUm(REGRAS[regra], semente)
+    return criar
 
-    lista = faltas()
-    print("Falta no motor:" if lista else "Nada a escrever no motor do 21. Quem confere são os testes: "
-          "python3 -m pytest tests/aula06")
-    for linha in lista:
-        print("  " + linha)
-    try:
-        janela = Janela(criar, random.randrange(100_000) if a.semente is None else a.semente)
-    except pygame.error as erro:
-        sys.exit(f"Não consegui abrir a janela: {erro}")
-    janela.rodar()
+
+def criar_paciencia(regra: str):
+    def criar(semente):
+        from baralho.paciencia import REGRAS, Paciencia
+        return Paciencia(REGRAS[regra], semente)
+    return criar
+
+
+# jogo -> (como criar o motor, as regras, a aula dos testes)
+JOGOS = {"21": (criar_21, ("padrao", "sapato"), "aula06"),
+         "Paciência": (criar_paciencia, ("padrao", "uma-a-uma", "tres-voltas"), "aula10")}
+
+
+def main() -> None:
+    from mesa_paciencia import JanelaPaciencia
+
+    p = argparse.ArgumentParser(description="A mesa do Clube, com o seu motor.")
+    p.add_argument("jogo", nargs="?", choices=["21", "paciencia"], default="21")
+    p.add_argument("-s", "--semente", type=int)
+    p.add_argument("-r", "--regra", default="padrao", help="21: padrao, sapato; paciencia: padrao, uma-a-uma, tres-voltas")
+    a = p.parse_args()
+    jogo, regra, semente = "21" if a.jogo == "21" else "Paciência", a.regra, a.semente
+    if regra not in JOGOS[jogo][1]:
+        p.error(f"no jogo {a.jogo}, a regra é uma destas: {', '.join(JOGOS[jogo][1])}")
+
+    while True:
+        criar, _, aula = JOGOS[jogo]
+        lista = faltas(jogo=jogo)
+        print(f"{jogo}: falta no motor:" if lista else f"{jogo}: nada a escrever no motor. Quem confere são os testes: "
+              f"python3 -m pytest tests/{aula}")
+        for linha in lista:
+            print("  " + linha)
+        try:
+            classe = Janela if jogo == "21" else JanelaPaciencia
+            janela = classe(criar(regra), random.randrange(100_000) if semente is None else semente)
+        except pygame.error as erro:
+            sys.exit(f"Não consegui abrir a janela: {erro}")
+        if not janela.rodar():
+            break
+        jogo, regra, semente = janela.outro, "padrao", None
     pygame.quit()
 
 
 if __name__ == "__main__":
+    from janela import main              # o mesmo módulo que a mesa da Paciência importa
     main()

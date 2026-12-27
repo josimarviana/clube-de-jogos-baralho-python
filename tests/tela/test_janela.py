@@ -1,4 +1,4 @@
-"""A janela de verdade, com cliques de mentira. Precisa do Pygame e de um motor pronto até a aula 06."""
+"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21) e aula 10 (Paciência)."""
 import importlib
 import os
 import random
@@ -39,3 +39,128 @@ def jogar_partidas(quantas):
             j.clicar((5, 5))
         fins = sum(j.roteiro.vitorias.values())
     return j
+
+
+def test_paciencia_so_com_o_mouse():
+    pytest.importorskip("pygame")
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    sys.path.insert(0, str(GUI))
+    from revisao import faltas
+    if faltas(jogo="Paciência"):
+        pytest.skip("o motor da Paciência ainda não está pronto")
+    arrastar_partidas(20, 120)
+    assert vencer(VENCIDA).roteiro.frase() == "Você venceu"
+
+
+VENCIDA = 95        # uma partida que escolher() vence em 102 jogadas, comprando uma carta por vez
+
+
+def escolher(motor):
+    """Uma pessoa sem pressa: fundação, coluna que abre carta, descarte na coluna, e só então a compra."""
+    mesa = motor.visao(0).mesa
+
+    def nota(j):
+        if j.tipo != "mover":
+            return 1 if j.tipo == "comprar" else -1
+        if j.destino.startswith("fundacao-"):
+            return 4
+        if j.origem.startswith("coluna-"):
+            lugar = mesa[j.origem].index(j.cartas[0])
+            return 3 if lugar and mesa[j.origem][lugar - 1] is None else -1
+        return 2 if j.origem == "descarte" else -1
+    return max(motor.jogadas_legais(), key=nota)
+
+
+def vencer(semente):
+    """Joga a partida inteira com o mouse: um clique ou um arrasto por jogada."""
+    janela = importlib.import_module("janela")
+    from arrasto import arrumar
+    from mesa_paciencia import JanelaPaciencia
+    j = JanelaPaciencia(janela.criar_paciencia("uma-a-uma"), semente)
+    r, agora = j.roteiro, 0.0
+    for _ in range(600):
+        while r.ocupada or r.voo:
+            agora += 0.05
+            j.quadro(agora)
+        if r.motor.situacao().terminou:
+            break
+        jogada, itens = escolher(r.motor), arrumar(r.cartas)
+        if jogada.tipo == "comprar":
+            j.clicar((itens[0].x + 5, itens[0].y + 5))
+            continue
+        de = next((i.x + 8, i.y + 8) for i in itens if i.carta == jogada.cartas[0])
+        ate = [(i.x + 8, i.y + 8) for i in itens if i.monte == jogada.destino][-1]
+        j.clicar(de)
+        j.soltar(de if jogada.destino.startswith("fundacao-") else ate)
+        assert r.motor.historico[-1] == jogada
+    assert r.placar == {0: 52} and r.vitorias["você"] == 1
+    return j
+
+
+def arrastar_partidas(quantas, jogadas):
+    """Sorteia gestos: arrasta uma jogada legal, solta em qualquer lugar, clica, compra, desfaz.
+    No fim de cada gesto, a mesa mostrada tem de ser a do motor."""
+    janela = importlib.import_module("janela")
+    from arrasto import arrumar
+    from mesa_paciencia import JanelaPaciencia
+    from roteiro import montes
+    j = JanelaPaciencia(janela.criar_paciencia("padrao"), 1)
+    rng, agora, feitas = random.Random(7), 0.0, 0
+    for semente in range(quantas):
+        j.roteiro.nova(semente)
+        r = j.roteiro
+        for _ in range(jogadas):
+            certas = montes(r.final)                # como a mesa vai ficar: o clique pode vir antes
+            itens = {(i.monte, i.lugar): (i.x + 8, i.y + 8) for i in arrumar(certas)}
+            movimentos = [m for m in r.opcoes() if m.tipo == "mover"]
+            antes, gesto = len(r.motor.historico), rng.random()
+            if movimentos and gesto < 0.6:
+                m = rng.choice(movimentos)
+                de = next((i.x + 8, i.y + 8) for i in arrumar(certas) if i.carta == m.cartas[0])
+                ate = [p for (monte, _), p in itens.items() if monte == m.destino][-1]
+                j.clicar(de)
+                assert m.destino in r.destinos()
+                j.arrastar(((de[0] + ate[0]) // 2, (de[1] + ate[1]) // 2))
+                agora += 0.016
+                j.quadro(agora)
+                assert len(r.motor.historico) == antes
+                j.soltar(ate)
+                assert r.motor.historico[-1] == m and len(r.motor.historico) == antes + 1
+                feitas += 1
+            elif gesto < 0.7:
+                j.clicar((rng.randrange(1120), rng.randrange(640)))     # sem acertar "Jogar 21"
+                j.arrastar((rng.randrange(1120), rng.randrange(700)))
+                j.soltar((rng.randrange(1120), rng.randrange(700)))
+            elif gesto < 0.75:
+                r.desfazer()
+            else:
+                j.clicar(itens["monte", -1])
+            r = j.roteiro
+            for _ in range(rng.choice([0, 1, 60])):
+                agora += 0.016
+                j.quadro(agora)
+            assert r.erro == ""
+            if not r.ocupada:
+                visao = r.motor.visao(0)
+                assert {m: tuple(cs) for m, cs in r.cartas.items() if m != "mão"} == visao.mesa
+    assert feitas > quantas * 10
+
+
+def test_a_troca_de_jogo_usa_a_mesma_janela():
+    pygame = pytest.importorskip("pygame")
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    sys.path.insert(0, str(GUI))
+    janela = importlib.import_module("janela")
+    from mesa_paciencia import JanelaPaciencia
+    vinte_e_um = janela.Janela(janela.criar_21("padrao"), 1)
+    vinte_e_um.quadro(100.0)
+    vinte_e_um.roteiro.apressar()
+    vinte_e_um.quadro(100.1)
+    ret = next(ret for ret, texto, _ in vinte_e_um.botoes if texto == "Jogar Paciência")
+    pygame.event.clear()
+    pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=ret.center))
+    assert vinte_e_um.rodar() is True
+    paciencia = JanelaPaciencia(janela.criar_paciencia("padrao"), 1)
+    assert paciencia.tela is vinte_e_um.tela
+    paciencia.quadro(200.0)
+    assert "Jogar 21" in [texto for _, texto, _ in paciencia.botoes]

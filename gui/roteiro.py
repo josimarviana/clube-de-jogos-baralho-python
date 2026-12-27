@@ -55,6 +55,7 @@ class Roteiro:
     """A partida que a pessoa está vendo. O motor pode estar adiante; a fila diz quanto falta.
 
     criar(semente) devolve um Motor do contrato. As horas chegam de fora, em segundos."""
+    duracao = DURACAO
 
     def __init__(self, criar, semente: int) -> None:
         self.criar = criar
@@ -103,7 +104,7 @@ class Roteiro:
     # ---------- o relógio ----------
     def passar_o_tempo(self, agora: float) -> None:
         """Chamada a cada quadro: termina o passo que venceu e começa o próximo da fila."""
-        if self.passo is not None and agora - self.comecou >= DURACAO:
+        if self.passo is not None and agora - self.comecou >= self.duracao:
             self._pousar(self.passo)
             self.passo = None
             if not self.fila:
@@ -115,7 +116,7 @@ class Roteiro:
 
     def andamento(self, agora: float) -> float:
         """Quanto do passo já foi: de 0 a 1."""
-        return min(1.0, max(0.0, (agora - self.comecou) / DURACAO))
+        return min(1.0, max(0.0, (agora - self.comecou) / self.duracao))
 
     # ---------- o que a tela pergunta ----------
     @property

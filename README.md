@@ -29,7 +29,7 @@ Cada jogo tem um dicionário `REGRAS` com as variações (por exemplo, a Paciên
 | `tests/aulaNN/` | os testes pytest de cada aula |
 | `examples/estados/` | estados de mesa em texto, um monte por linha |
 | `assets/baralho-do-clube/` | o **Baralho do Clube**: as 52 cartas e os coringas com um conceito de programação em cada uma (♠ algoritmos, ♥ orientação a objetos, ♣ estruturas de dados, ♦ engenharia de software), em SVG, PNG e PDF para imprimir, com o catálogo `baralho.json` |
-| `gui/` | a mesa do 21 com o mouse, em Pygame, com o **seu** motor e as cartas do Baralho do Clube: veja [gui/README.md](gui/README.md) |
+| `gui/` | a mesa do 21 e da Paciência com o mouse, em Pygame, com o **seu** motor e as cartas do Baralho do Clube: veja [gui/README.md](gui/README.md) |
 | `ai/` | o lugar das IAs do autor |
 
 ## Como rodar os testes
@@ -56,11 +56,12 @@ python3 jogar.py --noite         # a máquina joga os oito
 
 Na sua vez, digite o número da jogada, `?` para um palpite ou `s` para sair.
 
-O 21 também abre numa janela, e basta ter feito a aula 6:
+O 21 e a Paciência também abrem numa janela. O 21 precisa da aula 6; a Paciência, da aula 10:
 
 ```bash
 python3 -m pip install pygame-ce
 python3 gui/janela.py
+python3 gui/janela.py paciencia
 ```
 
 ## A CI
