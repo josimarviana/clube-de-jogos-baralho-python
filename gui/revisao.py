@@ -232,8 +232,58 @@ def _perguntas_buraco(semente: int):
     ]
 
 
+def _perguntas_truco(semente: int):
+    from baralho.truco import (JogadorDoTruco, MaquinaDoTruco, RodaDoTruco, Truco, dupla, quem_leva,
+                               vencedor_da_mao)
+    from contrato import Carta, Jogada
+    c = Carta.de_texto
+
+    def roda():
+        r = RodaDoTruco(1)
+        r.jogou()
+        return r.vez == 2 and r.pe == 0
+
+    def visao():
+        v = Truco(semente=semente).visao(0)
+        return (len(v.mao), v.cartas_dos_outros, len(v.mesa["monte"])) == (3, {1: 3, 2: 3, 3: 3}, 28)
+
+    def maquina():
+        m = MaquinaDoTruco()
+        m.pedir(0)
+        m.aceitar(1)
+        return m.valor == 3 and m.pode("pedir", 1) and not m.pode("pedir", 0)
+
+    def correr():
+        motor = Truco(semente=semente)
+        motor.jogar(Jogada(0, "trucar"))
+        motor.jogar(Jogada(1, "correr"))
+        return motor.visao(0).placar == {0: 1, 1: 0} and motor.vez() == 1
+
+    def jogador():
+        motor = Truco(semente=semente)
+        legais = motor.jogadas_legais()
+        return JogadorDoTruco().escolher(motor.visao(0), legais) in legais
+
+    return [
+        ("dupla(jogador)", "aula 26", lambda: [dupla(j) for j in range(4)] == [0, 1, 0, 1], "0, 1, 0 e 1"),
+        ("RodaDoTruco: vez e pe", "aula 26", roda, "a vez do 2, com o 0 no pé"),
+        ("quem_leva(vaza)", "aula 27",
+         lambda: quem_leva([(0, c("3♥")), (1, c("4♣")), (2, c("A♥")), (3, c("K♦"))]) == 1, "o zap leva"),
+        ("vencedor_da_mao(resultados)", "aula 27",
+         lambda: vencedor_da_mao([0, 1, 0]) == 0 and vencedor_da_mao([0]) == "segue", "duas vazas ganham"),
+        ("MaquinaDoTruco: pedir e aceitar", "aula 28", maquina, "a mão vale 3, e só a outra dupla pode pedir seis"),
+        ("Truco.visao(0)", "aula 28", visao, "três cartas para cada um e 28 no monte"),
+        ("Truco.jogadas_legais()", "aula 28",
+         lambda: [j.tipo for j in Truco(semente=semente).jogadas_legais()] == ["jogar"] * 3 + ["trucar"],
+         "as três cartas e o truco"),
+        ("Truco: correr", "aula 28", correr, "1 tento para quem pediu, e o Bruno começa"),
+        ("JogadorDoTruco.escolher(...)", "aula 28", jogador, "uma das jogadas legais"),
+        ("Truco.situacao()", "aula 28", lambda: not Truco(semente=semente).situacao().terminou, "em andamento"),
+    ]
+
+
 PERGUNTAS = {"21": _perguntas_21, "Paciência": _perguntas_paciencia, "Burro": _perguntas_burro,
-             "Escopa": _perguntas_escopa, "Cacheta": _perguntas_cacheta, "Buraco": _perguntas_buraco}
+             "Escopa": _perguntas_escopa, "Cacheta": _perguntas_cacheta, "Buraco": _perguntas_buraco, "Truco": _perguntas_truco}
 
 
 def faltas(semente: int = 0, jogo: str = "21") -> list[str]:

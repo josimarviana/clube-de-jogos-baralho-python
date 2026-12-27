@@ -7,6 +7,7 @@
   python3 gui/janela.py escopa           a Escopa, contra a Carla
   python3 gui/janela.py cacheta          a Cacheta, com a Ana e a Carla
   python3 gui/janela.py buraco           o Buraco, com a Carla, contra o Bruno e o professor
+  python3 gui/janela.py truco            o Truco, com a Carla, contra o Bruno e o professor
   python3 gui/janela.py -s 730           sempre a mesma partida
   python3 gui/janela.py 21 -r sapato     com seis baralhos
   python3 gui/janela.py paciencia -r uma-a-uma
@@ -39,7 +40,7 @@ from roteiro import MAO, Roteiro       # noqa: E402
 
 # as cores do livro 3
 FUNDO_1, FUNDO_2, ESCURO = (11, 46, 34), (31, 107, 74), (20, 67, 47)
-CREME, SUAVE, DOURADO = (247, 243, 232), (178, 207, 192), (232, 190, 90)
+CREME, SUAVE, DOURADO, APAGADO = (247, 243, 232), (178, 207, 192), (232, 190, 90), (96, 130, 113)
 
 LARGURA, ALTURA, PAINEL = 1120, 700, 290
 CARTA = 124
@@ -69,6 +70,7 @@ class Janela:
         self.escolhendo = False             # os botões mostram a lista de jogos
         self.outro = ""                     # o jogo que a pessoa escolheu nela
         self.palpite = ""
+        self.apagados: set[str] = set()     # os botões que ainda não valem
         self.botoes: list[tuple[pygame.Rect, str, object]] = []
 
     # ---------- o laço ----------
@@ -233,7 +235,7 @@ class Janela:
         for i, (ret, texto, _) in enumerate(self.botoes, 1):
             pygame.draw.rect(self.tela, FUNDO_2 if ret.collidepoint(rato) else FUNDO_1, ret)
             pygame.draw.rect(self.tela, SUAVE, ret, 1)
-            self._texto(f"{i}   {texto}", (ret.x + 14, ret.y + 10), 19)
+            self._texto(f"{i}   {texto}", (ret.x + 14, ret.y + 10), 19, APAGADO if texto in self.apagados else CREME)
 
     def _recado(self) -> str:
         return self.palpite
@@ -309,13 +311,21 @@ def criar_buraco(regra: str):
     return criar
 
 
+def criar_truco(regra: str):
+    def criar(semente):
+        from baralho.truco import REGRAS, Truco
+        return Truco(REGRAS[regra], semente)      # duas duplas
+    return criar
+
+
 # jogo -> (como criar o motor, as regras, a aula dos testes)
 JOGOS = {"21": (criar_21, ("padrao", "sapato"), "aula06"),
          "Paciência": (criar_paciencia, ("padrao", "uma-a-uma", "tres-voltas"), "aula10"),
          "Burro": (criar_burro, ("padrao", "compra-uma"), "aula13"),
          "Escopa": (criar_escopa, ("padrao", "a-21"), "aula21"),
          "Cacheta": (criar_cacheta, ("padrao", "dez-cartas", "com-coringas"), "aula18"),
-         "Buraco": (criar_buraco, ("padrao", "aberto"), "aula25")}
+         "Buraco": (criar_buraco, ("padrao", "aberto"), "aula25"),
+         "Truco": (criar_truco, ("padrao", "mao-vale-2", "paulista"), "aula28")}
 
 
 def main() -> None:
@@ -324,18 +334,20 @@ def main() -> None:
     from mesa_cacheta import JanelaCacheta
     from mesa_escopa import JanelaEscopa
     from mesa_paciencia import JanelaPaciencia
+    from mesa_truco import JanelaTruco
 
     janelas = {"21": Janela, "Paciência": JanelaPaciencia, "Burro": JanelaBurro, "Escopa": JanelaEscopa,
-               "Cacheta": JanelaCacheta, "Buraco": JanelaBuraco}
+               "Cacheta": JanelaCacheta, "Buraco": JanelaBuraco, "Truco": JanelaTruco}
     pedidos = {"21": "21", "paciencia": "Paciência", "burro": "Burro", "escopa": "Escopa",
-               "cacheta": "Cacheta", "buraco": "Buraco"}
+               "cacheta": "Cacheta", "buraco": "Buraco", "truco": "Truco"}
 
     p = argparse.ArgumentParser(description="A mesa do Clube, com o seu motor.")
     p.add_argument("jogo", nargs="?", choices=list(pedidos), default="21")
     p.add_argument("-s", "--semente", type=int)
     p.add_argument("-r", "--regra", default="padrao",
                    help="21: padrao, sapato; paciencia: padrao, uma-a-uma, tres-voltas; burro: padrao, compra-uma; "
-                        "escopa: padrao, a-21; cacheta: padrao, dez-cartas, com-coringas; buraco: padrao, aberto")
+                        "escopa: padrao, a-21; cacheta: padrao, dez-cartas, com-coringas; buraco: padrao, aberto; "
+                        "truco: padrao, mao-vale-2, paulista")
     a = p.parse_args()
     jogo, regra, semente = pedidos[a.jogo], a.regra, a.semente
     if regra not in JOGOS[jogo][1]:

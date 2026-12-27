@@ -34,6 +34,7 @@ def na_vez(texto, regras="padrao", vira="", pode_pedir=True):
     ("3♥ K♠ K♦", "correr"),        # uma boa só: o rei não conta
     ("4♥ 5♠ 6♦", "correr"),        # a mão da história
     ("3♥", "correr"),              # no fim da mão, com uma carta
+    ("", "correr"),                # e com nenhuma: quem já jogou também responde
 ])
 def test_a_resposta(mao, resposta):
     assert responde(mao) == resposta

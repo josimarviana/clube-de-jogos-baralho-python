@@ -1,4 +1,4 @@
-"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21), aula 10 (Paciência), aula 13 (Burro), aula 18 (Cacheta), aula 21 (Escopa) e aula 25 (Buraco)."""
+"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21), aula 10 (Paciência), aula 13 (Burro), aula 18 (Cacheta), aula 21 (Escopa), aula 25 (Buraco) e aula 28 (Truco)."""
 import importlib
 import os
 import random
@@ -167,7 +167,7 @@ def test_a_troca_de_jogo_usa_a_mesma_janela():
     assert paciencia.tela is vinte_e_um.tela
     paciencia.quadro(200.0)
     paciencia.clicar(botao(paciencia, "Outro jogo"))
-    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Escopa", "Cacheta", "Buraco", "Voltar"]
+    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Escopa", "Cacheta", "Buraco", "Truco", "Voltar"]
 
 
 def botao(janela, texto):
@@ -462,3 +462,67 @@ def jogar_buraco(regra, quantas):
             raise AssertionError("a partida não acaba")
     assert r.vitorias["partidas"] == quantas == r.vitorias["nós"] + r.vitorias["eles"]
     assert vistos >= {"comprar", "baixar", "acrescentar", "descartar", "bater", "morto", "fechar", "dar"} and fora_da_lista
+
+
+def test_truco_so_com_o_mouse():
+    pytest.importorskip("pygame")
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    sys.path.insert(0, str(GUI))
+    from revisao import faltas
+    if faltas(jogo="Truco"):
+        pytest.skip("o motor do Truco ainda não está pronto")
+    vistos = set()
+    for regra in ("padrao", "mao-vale-2", "paulista"):
+        vistos |= jogar_truco(regra, 6)
+    assert vistos >= {"jogar", "recolher", "pontos", "dar", "Aceito", "Corro", "Jogamos", "Truco!", "Seis!", "Nove!", "Doze!"}
+
+
+def jogar_truco(regra, quantas):
+    """Partidas inteiras até 12, ao lado da Carla. Em cada parada, as 40 cartas estão na mesa.
+    Um clique num botão de falar, antes do respiro, não vale."""
+    janela = importlib.import_module("janela")
+    from conversa import RESPIRO, cena
+    from mesa_truco import JanelaTruco
+    j = JanelaTruco(janela.criar_truco(regra), 1)
+    rng, agora, vistos, cedo = random.Random(7), 0.0, set(), 0
+    for semente in range(quantas):
+        j.roteiro.nova(semente)
+        r = j.roteiro
+        for _ in range(20_000):
+            agora += rng.choice([0.1, 0.4, 1.5])
+            j.quadro(agora)
+            assert r.erro == ""
+            if r.ocupada:
+                if rng.random() < 0.3:
+                    j.clicar((5, 5))
+                    assert not r.ocupada
+                continue
+            assert r.cena == cena(r.motor.visao(0))
+            if r.motor.situacao().terminou:
+                break
+            assert r.motor.vez() == 0
+            feitas = len(r.motor.historico)
+            jogada = rng.choice(r.motor.jogadas_legais())
+            if jogada.tipo == "jogar":
+                item = next(i for i in j._minha_mao() if i.carta == jogada.cartas[0])
+                j.clicar((item.x + 5, item.y + 60))
+            else:
+                k = [f[1] for f in r.falas()].index(jogada)
+                if not r.pronta:
+                    cedo += 1
+                    j.clicar(j.botoes[k][0].center)
+                    j.teclar(str(k + 1))
+                    assert len(r.motor.historico) == feitas and not r.ocupada
+                    agora += RESPIRO + 0.01
+                    j.quadro(agora)
+                j.clicar(j.botoes[k][0].center)
+            assert r.motor.historico[feitas] == jogada
+            j.quadro(agora)
+            for lance in r.rodada:
+                c = lance.depois
+                vistos.add(lance.texto or lance.tipo)
+                assert len(c.mao) + sum(c.outros) + len(c.vaza) + 4 * len(c.feitas) + c.monte + len(c.vira) == 40
+        else:
+            raise AssertionError("a partida não acaba")
+    assert r.vitorias["partidas"] == quantas == r.vitorias["nós"] + r.vitorias["eles"] and cedo
+    return vistos

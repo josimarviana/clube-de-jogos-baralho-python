@@ -1,6 +1,6 @@
 # A mesa na tela
 
-O 21, a Paciência, o Burro, a Escopa, a Cacheta e o Buraco com o mouse, no motor que **você** escreveu, com as cartas do Baralho do Clube. O apêndice C do livro explica esta pasta: <https://cursos.corregorico.com.br/estruturas-dados-2/90-a-mesa-na-tela.html>.
+O 21, a Paciência, o Burro, a Escopa, a Cacheta, o Buraco e o Truco com o mouse, no motor que **você** escreveu, com as cartas do Baralho do Clube. O apêndice C do livro explica esta pasta: <https://cursos.corregorico.com.br/estruturas-dados-2/90-a-mesa-na-tela.html>.
 
 ## Jogar
 
@@ -20,6 +20,7 @@ No Windows, use `py` no lugar de `python3`. O `pygame-ce` é a continuação do 
 | `python3 gui/janela.py escopa` | abre a Escopa: você e a Carla |
 | `python3 gui/janela.py cacheta` | abre a Cacheta: você, a Ana e a Carla |
 | `python3 gui/janela.py buraco` | abre o Buraco: você e a Carla contra o Bruno e o professor |
+| `python3 gui/janela.py truco` | abre o Truco: você e a Carla contra o Bruno e o professor |
 | `python3 gui/janela.py -s 730` | abre sempre a mesma partida |
 | `python3 gui/janela.py 21 -r sapato` | o 21 com seis baralhos |
 | `python3 gui/janela.py paciencia -r uma-a-uma` | compra uma carta por vez, e não três |
@@ -29,6 +30,8 @@ No Windows, use `py` no lugar de `python3`. O `pygame-ce` é a continuação do 
 | `python3 gui/janela.py cacheta -r dez-cartas` | dois jogos de três e um de quatro |
 | `python3 gui/janela.py cacheta -r com-coringas` | com dois coringas no monte |
 | `python3 gui/janela.py buraco -r aberto` | o lixo se pega sem condição |
+| `python3 gui/janela.py truco -r paulista` | a carta virada decide as manilhas |
+| `python3 gui/janela.py truco -r mao-vale-2` | a mão começa valendo 2, e não 1 |
 
 O botão "Outro jogo" mostra a lista e troca na mesma janela.
 
@@ -84,22 +87,32 @@ No Buraco:
 - Se a jogada não vale, a mesa mostra o motivo que o **seu** motor deu.
 - A partida vai até 3.000 pontos, em várias rodadas. Com as cartas em movimento, o clique na mesa só apressa.
 
+No Truco:
+
+- Clique numa carta para jogá-la. Para gritar, use o botão *Truco!*, antes de jogar.
+- Quando pedem truco e a resposta é sua, os botões dizem o preço: *Aceitar: vale 3*, *Correr: eles +1*, ou *Seis!*. Quem responde é a pessoa sentada depois de quem gritou. Se quem gritou foi o Bruno, quem decide pela sua dupla é a Carla.
+- Um botão de falar fica apagado por um instante quando a mesa para. É para um clique apressado não responder por você.
+- Os três colegas são o `JogadorDoTruco` que **você** escreveu na aula 28.
+- As vazas que acabaram ficam à direita, pequenas, com o nome de quem levou.
+- A partida vai até 12. Com as cartas em movimento, o clique só apressa.
+
 ## O motor ainda não está pronto?
 
-A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precisa das aulas 3, 5 e 6; a Paciência, das aulas 3, 7, 8 e 10; o Burro, das aulas 3 e 13; a Escopa, das aulas 3 e 19 a 21; a Cacheta, das aulas 3, 14, 17 e 18; o Buraco, das aulas 3, 14 e 25. "Nada a escrever" não quer dizer que o motor está certo: quem confere são os testes.
+A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precisa das aulas 3, 5 e 6; a Paciência, das aulas 3, 7, 8 e 10; o Burro, das aulas 3 e 13; a Escopa, das aulas 3 e 19 a 21; a Cacheta, das aulas 3, 14, 17 e 18; o Buraco, das aulas 3, 14 e 25; o Truco, das aulas 3 e 26 a 28. "Nada a escrever" não quer dizer que o motor está certo: quem confere são os testes.
 
 ## O que tem aqui
 
 | Arquivo | O que faz |
 |---|---|
 | `janela.py` | a janela, os botões e a mesa do 21; nenhuma regra |
-| `mesa_paciencia.py`, `mesa_burro.py`, `mesa_escopa.py`, `mesa_cacheta.py`, `mesa_buraco.py` | o desenho de cada jogo; nenhuma regra |
+| `mesa_paciencia.py`, `mesa_burro.py`, `mesa_escopa.py`, `mesa_cacheta.py`, `mesa_buraco.py`, `mesa_truco.py` | o desenho de cada jogo; nenhuma regra |
 | `roteiro.py` | a fila do que ainda vai ser mostrado; não conhece o Pygame |
 | `arrasto.py` | em que carta está o ponteiro e onde ela foi solta; também não conhece o Pygame |
 | `rodada.py` | o que os colegas fazem entre dois cliques seus, e os colegas |
 | `captura.py` | a jogada que precisa de vários cliques, a rodada da Escopa e a Carla |
 | `arrumacao.py` | a ordem da sua mão, que o motor não conhece, e as duas colegas da Cacheta |
 | `tentativa.py` | a jogada do Buraco que a mesa monta e o motor confere, o lugar dos jogos e os três colegas |
+| `conversa.py` | as falas do Truco, quem gritou, e a hora em que a resposta começa a valer |
 | `revisao.py` | as perguntas que descobrem o que falta no motor |
 | `fonte/` | a letra Inter, só com os caracteres do português |
 

@@ -75,8 +75,11 @@ class JanelaBurro(Janela):
         largura = PEQUENA + vao * (max(1, quantas) - 1)
         for i in range(quantas):
             self.tela.blit(self.costas, (x + (150 - largura) // 2 + i * vao, y))
-        saiu = "saiu" if self.roteiro.final else ""         # sem motor, ninguém chegou a jogar
-        self._no_centro(f"{NOMES[quem]} · {quantas}" if quantas else f"{NOMES[quem]} {saiu}", x + 75, y - 28)
+        nome = self.roteiro.nomes[quem]
+        self._no_centro(f"{nome} · {quantas}" if quantas else f"{nome} {self._sem_cartas()}", x + 75, y - 28)
+
+    def _sem_cartas(self) -> str:
+        return "saiu" if self.roteiro.final else ""         # sem motor, ninguém chegou a jogar
 
     def _no_centro(self, texto: str, x: int, y: int) -> None:
         self._texto(texto, (x - self.fontes[19].size(texto)[0] // 2, y), 19)

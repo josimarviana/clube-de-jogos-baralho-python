@@ -213,7 +213,10 @@ class JogadorDoTruco:
 
     pediram? com o zap, aumenta (se der) ou aceita; com outra manilha, aceita;
              com pelo menos `boas` cartas entre A, 2 e 3, aceita; senão, corre.
-    é a vez? com o zap, pede; senão, joga a carta mais forte."""
+    é a vez? com o zap, pede; senão, joga a carta mais forte.
+
+    Na última vaza, quem já jogou também responde, e a mão está vazia: não tem zap, nem manilha,
+    nem carta boa."""
 
     def __init__(self, regras: RegrasTruco = REGRAS["padrao"], boas: int = 2) -> None:
         raise NotImplementedError("aula 28: escreva aqui")
