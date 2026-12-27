@@ -1,6 +1,6 @@
 # A mesa na tela
 
-O 21, a Paciência, o Burro e a Escopa com o mouse, no motor que **você** escreveu, com as cartas do Baralho do Clube. O apêndice C do livro explica esta pasta: <https://cursos.corregorico.com.br/estruturas-dados-2/90-a-mesa-na-tela.html>.
+O 21, a Paciência, o Burro, a Escopa e a Cacheta com o mouse, no motor que **você** escreveu, com as cartas do Baralho do Clube. O apêndice C do livro explica esta pasta: <https://cursos.corregorico.com.br/estruturas-dados-2/90-a-mesa-na-tela.html>.
 
 ## Jogar
 
@@ -18,12 +18,15 @@ No Windows, use `py` no lugar de `python3`. O `pygame-ce` é a continuação do 
 | `python3 gui/janela.py paciencia` | abre a Paciência |
 | `python3 gui/janela.py burro` | abre o Burro: você, a Ana, o Bruno e a Carla |
 | `python3 gui/janela.py escopa` | abre a Escopa: você e a Carla |
+| `python3 gui/janela.py cacheta` | abre a Cacheta: você, a Ana e a Carla |
 | `python3 gui/janela.py -s 730` | abre sempre a mesma partida |
 | `python3 gui/janela.py 21 -r sapato` | o 21 com seis baralhos |
 | `python3 gui/janela.py paciencia -r uma-a-uma` | compra uma carta por vez, e não três |
 | `python3 gui/janela.py paciencia -r tres-voltas` | só três passagens pelo monte |
 | `python3 gui/janela.py burro -r compra-uma` | quem não tem o naipe compra uma carta só |
 | `python3 gui/janela.py escopa -r a-21` | a Escopa até 21 pontos, e não 15 |
+| `python3 gui/janela.py cacheta -r dez-cartas` | dois jogos de três e um de quatro |
+| `python3 gui/janela.py cacheta -r com-coringas` | com dois coringas no monte |
 
 O botão "Outro jogo" mostra a lista e troca na mesma janela.
 
@@ -63,20 +66,28 @@ Na Escopa:
 - Mudou de ideia? Clique outra vez na carta para tirá-la da escolha, ou comece por outra.
 - Com as cartas em movimento, o clique só apressa.
 
+Na Cacheta:
+
+- Arraste as cartas da sua mão para arrumá-las. Vale a qualquer hora, também na vez das outras. "Arrumar por naipe" e "Arrumar por valor" fazem isso de uma vez.
+- Clique no monte ou no lixo para comprar. A carta chega no fim da sua mão, à direita, e as outras não saem do lugar.
+- Para descartar, arraste a carta até o lixo. Ou clique nela, para escolhê-la, e depois no lixo.
+- Para bater, clique na carta que sobra e em "Bater". A mesa não avisa que a mão está pronta: quem diz "bati" é você. Se ainda não são três jogos, nada acontece.
+
 ## O motor ainda não está pronto?
 
-A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precisa das aulas 3, 5 e 6; a Paciência, das aulas 3, 7, 8 e 10; o Burro, das aulas 3 e 13; a Escopa, das aulas 3 e 19 a 21. "Nada a escrever" não quer dizer que o motor está certo: quem confere são os testes.
+A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precisa das aulas 3, 5 e 6; a Paciência, das aulas 3, 7, 8 e 10; o Burro, das aulas 3 e 13; a Escopa, das aulas 3 e 19 a 21; a Cacheta, das aulas 3, 14, 17 e 18. "Nada a escrever" não quer dizer que o motor está certo: quem confere são os testes.
 
 ## O que tem aqui
 
 | Arquivo | O que faz |
 |---|---|
 | `janela.py` | a janela, os botões e a mesa do 21; nenhuma regra |
-| `mesa_paciencia.py`, `mesa_burro.py`, `mesa_escopa.py` | o desenho de cada jogo; nenhuma regra |
+| `mesa_paciencia.py`, `mesa_burro.py`, `mesa_escopa.py`, `mesa_cacheta.py` | o desenho de cada jogo; nenhuma regra |
 | `roteiro.py` | a fila do que ainda vai ser mostrado; não conhece o Pygame |
 | `arrasto.py` | em que carta está o ponteiro e onde ela foi solta; também não conhece o Pygame |
 | `rodada.py` | o que os colegas fazem entre dois cliques seus, e os colegas |
 | `captura.py` | a jogada que precisa de vários cliques, a rodada da Escopa e a Carla |
+| `arrumacao.py` | a ordem da sua mão, que o motor não conhece, e as duas colegas da Cacheta |
 | `revisao.py` | as perguntas que descobrem o que falta no motor |
 | `fonte/` | a letra Inter, só com os caracteres do português |
 

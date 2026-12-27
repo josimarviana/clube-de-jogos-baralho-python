@@ -1,4 +1,4 @@
-"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21), aula 10 (Paciência) e aula 13 (Burro)."""
+"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21), aula 10 (Paciência), aula 13 (Burro), aula 18 (Cacheta) e aula 21 (Escopa)."""
 import importlib
 import os
 import random
@@ -167,7 +167,7 @@ def test_a_troca_de_jogo_usa_a_mesma_janela():
     assert paciencia.tela is vinte_e_um.tela
     paciencia.quadro(200.0)
     paciencia.clicar(botao(paciencia, "Outro jogo"))
-    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Escopa", "Voltar"]
+    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Escopa", "Cacheta", "Voltar"]
 
 
 def botao(janela, texto):
@@ -290,3 +290,79 @@ def clicar_carta(j, carta, por_botao=False):
         return j.clicar(botao(j, "Deixar na mesa"))
     item = next(i for i in j._cartas() if i.carta == carta)
     j.clicar((item.x + 5, item.y + 60))
+
+
+def test_cacheta_so_com_o_mouse():
+    pytest.importorskip("pygame")
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    sys.path.insert(0, str(GUI))
+    from revisao import faltas
+    if faltas(jogo="Cacheta"):
+        pytest.skip("o motor da Cacheta ainda não está pronto")
+    for regra, total in (("padrao", 104), ("dez-cartas", 104), ("com-coringas", 106)):
+        jogar_cacheta(regra, total, 8)
+
+
+def jogar_cacheta(regra, total, quantas):
+    """Partidas inteiras contra a Ana e a Carla. A mão muda de ordem o tempo todo, também na vez delas,
+    e tem sempre as cartas que o motor diz. Quem joga por você é uma quarta colega."""
+    janela = importlib.import_module("janela")
+    from arrumacao import LIXO, MONTE, Colega, cena, por_naipe
+    from mesa_cacheta import JanelaCacheta
+    j = JanelaCacheta(janela.criar_cacheta(regra), 1)
+    rng, agora, fins, mudou = random.Random(7), 0.0, set(), 0
+    eu = Colega(rng, j.roteiro.eh_jogo)
+    for semente in range(quantas):
+        j.roteiro.nova(semente)
+        r = j.roteiro
+        for _ in range(8000):
+            agora += rng.choice([0.2, 0.45, 0.9])
+            j.quadro(agora)
+            assert r.erro == ""
+            assert sorted(map(por_naipe, r.mostrada().mao)) == sorted(por_naipe(p.carta) for p in r.minha())
+            if r.minha() and rng.random() < 0.3:        # muda uma carta de lugar
+                ordem, feitas = list(r.minha()), len(r.motor.historico)
+                (de, x, y), (ate, x2, y2) = rng.choice(r.na_mao()), rng.choice(r.na_mao())
+                j.clicar((x + 5, y + 60))
+                assert r.pega.posta is de
+                j.arrastar((x2 + 8, y2 + 50))
+                j.soltar((x2 + 5, y2 + 60))
+                assert set(r.minha()) == set(ordem) and len(r.motor.historico) == feitas
+                assert abs(r.minha().index(de) - ordem.index(ate)) <= r.ocupada      # a compra no ar aperta as outras
+                mudou += r.ocupada and de is not ate
+            if r.ocupada:
+                if rng.random() < 0.2:
+                    j.clicar((5, 5))
+                    assert not r.ocupada
+                continue
+            if r.motor.situacao().terminou:
+                break
+            assert r.cena == cena(r.motor.visao(0)) and r.motor.vez() == 0
+            r.escolhida = None
+            jogada, feitas = eu.escolher(r.motor.visao(0), r.opcoes()), len(r.motor.historico)
+            if jogada.tipo == "comprar":
+                canto = MONTE if jogada.origem == "monte" else LIXO
+                j.clicar((canto[0] + 50, canto[1] + 50))
+            else:
+                posta, x, y = next(i for i in reversed(r.na_mao()) if i[0].carta == jogada.cartas[0])
+                j.clicar((x + 5, y + 60))
+                if jogada.tipo == "descartar" and semente % 2:
+                    j.arrastar((400, 400))
+                    j.soltar((LIXO[0] + 50, LIXO[1] + 60))
+                else:
+                    j.soltar((x + 5, y + 60))
+                    assert r.escolhida is posta
+                    j.clicar(botao(j, jogada.tipo.capitalize()))
+                assert posta not in r.ordem
+            assert r.motor.historico[feitas] == jogada
+            for lance in r.rodada:
+                c = lance.depois
+                assert len(c.mao) + sum(c.outros) + c.monte + len(c.lixo) + sum(map(len, c.mostra)) == total
+                if lance.tipo == "comprar" and lance.quem:
+                    assert (lance.carta is None) == (lance.origem == "monte")
+        else:
+            raise AssertionError("a partida não acaba")
+        fins.add(r.motor.situacao().vencedores)
+        if r.motor.situacao().vencedores:
+            assert len(r.cena.mostra) == 3 and all(r.eh_jogo(list(jogo)) for jogo in r.cena.mostra)
+    assert r.vitorias["partidas"] == quantas and len(fins) > 1 and mudou > 5

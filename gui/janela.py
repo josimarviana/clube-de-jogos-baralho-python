@@ -5,6 +5,7 @@
   python3 gui/janela.py paciencia        a Paciência
   python3 gui/janela.py burro            o Burro, com três colegas
   python3 gui/janela.py escopa           a Escopa, contra a Carla
+  python3 gui/janela.py cacheta          a Cacheta, com a Ana e a Carla
   python3 gui/janela.py -s 730           sempre a mesma partida
   python3 gui/janela.py 21 -r sapato     com seis baralhos
   python3 gui/janela.py paciencia -r uma-a-uma
@@ -219,8 +220,8 @@ class Janela:
             y = self._texto(self._contas()[0], (x, y + 14), 19, DOURADO)
         y = self._texto(self._contas()[1], (x, y + 10), 16, SUAVE)
         y = self._texto(f"Partida {r.semente}", (x, y + 4), 16, SUAVE)
-        if self.palpite and not r.ocupada:
-            y = self._texto(self.palpite, (x, y + 14), 19, CREME, PAINEL - 50)
+        if self._recado() and not r.ocupada:
+            y = self._texto(self._recado(), (x, y + 14), 19, CREME, PAINEL - 50)
         if self.faltas:
             y = self._texto("Falta no motor:", (x, y + 18), 19, DOURADO)
             for linha in self.faltas[:3]:
@@ -232,6 +233,9 @@ class Janela:
             pygame.draw.rect(self.tela, FUNDO_2 if ret.collidepoint(rato) else FUNDO_1, ret)
             pygame.draw.rect(self.tela, SUAVE, ret, 1)
             self._texto(f"{i}   {texto}", (ret.x + 14, ret.y + 10), 19)
+
+    def _recado(self) -> str:
+        return self.palpite
 
     def _contas(self) -> tuple[str, str]:
         v = self.roteiro.vitorias
@@ -290,27 +294,38 @@ def criar_escopa(regra: str):
     return criar
 
 
+def criar_cacheta(regra: str):
+    def criar(semente):
+        from baralho.cacheta import REGRAS, Cacheta
+        return Cacheta(REGRAS[regra], semente, jogadores=3)     # você, a Ana e a Carla
+    return criar
+
+
 # jogo -> (como criar o motor, as regras, a aula dos testes)
 JOGOS = {"21": (criar_21, ("padrao", "sapato"), "aula06"),
          "Paciência": (criar_paciencia, ("padrao", "uma-a-uma", "tres-voltas"), "aula10"),
          "Burro": (criar_burro, ("padrao", "compra-uma"), "aula13"),
-         "Escopa": (criar_escopa, ("padrao", "a-21"), "aula21")}
+         "Escopa": (criar_escopa, ("padrao", "a-21"), "aula21"),
+         "Cacheta": (criar_cacheta, ("padrao", "dez-cartas", "com-coringas"), "aula18")}
 
 
 def main() -> None:
     from mesa_burro import JanelaBurro
+    from mesa_cacheta import JanelaCacheta
     from mesa_escopa import JanelaEscopa
     from mesa_paciencia import JanelaPaciencia
 
-    janelas = {"21": Janela, "Paciência": JanelaPaciencia, "Burro": JanelaBurro, "Escopa": JanelaEscopa}
-    pedidos = {"21": "21", "paciencia": "Paciência", "burro": "Burro", "escopa": "Escopa"}
+    janelas = {"21": Janela, "Paciência": JanelaPaciencia, "Burro": JanelaBurro, "Escopa": JanelaEscopa,
+               "Cacheta": JanelaCacheta}
+    pedidos = {"21": "21", "paciencia": "Paciência", "burro": "Burro", "escopa": "Escopa",
+               "cacheta": "Cacheta"}
 
     p = argparse.ArgumentParser(description="A mesa do Clube, com o seu motor.")
     p.add_argument("jogo", nargs="?", choices=list(pedidos), default="21")
     p.add_argument("-s", "--semente", type=int)
-    p.add_argument("-r", "--regra", default="padrao", 
+    p.add_argument("-r", "--regra", default="padrao",
                    help="21: padrao, sapato; paciencia: padrao, uma-a-uma, tres-voltas; burro: padrao, compra-uma; "
-                        "escopa: padrao, a-21")
+                        "escopa: padrao, a-21; cacheta: padrao, dez-cartas, com-coringas")
     a = p.parse_args()
     jogo, regra, semente = pedidos[a.jogo], a.regra, a.semente
     if regra not in JOGOS[jogo][1]:

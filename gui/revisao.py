@@ -146,8 +146,53 @@ def _perguntas_escopa(semente: int):
     ]
 
 
+def _perguntas_cacheta(semente: int):
+    from baralho.cacheta import Cacheta
+    from baralho.jogos import bate, eh_jogo, formas_de_bater
+    from contrato import Carta
+
+    def cs(texto):
+        return [Carta.de_texto(t) for t in texto.split()]
+
+    da_ana = cs("4♦ 4♥ 4♣ 4♠ 5♦ 6♦ 5♥ 6♥ 7♥")
+
+    def nova():
+        return Cacheta(semente=semente, jogadores=3)
+
+    def visao():
+        v = nova().visao(0)
+        return (len(v.mao), v.cartas_dos_outros, len(v.mesa["lixo"]), len(v.mesa["monte"])) == (9, {1: 9, 2: 9}, 1, 76)
+
+    def do_lixo():
+        motor = nova()
+        carta = motor.visao(0).mesa["lixo"][-1]
+        motor.jogar(next(j for j in motor.jogadas_legais() if j.origem == "lixo"))
+        v = motor.visao(0)
+        return motor.vez() == 0 and carta in v.mao and len(v.mao) == 10 and not v.mesa["lixo"]
+
+    def descartar():
+        motor = nova()
+        motor.jogar(motor.jogadas_legais()[0])
+        motor.jogar(next(j for j in motor.jogadas_legais() if j.tipo == "descartar"))
+        return motor.vez() == 1 and len(motor.visao(0).mao) == 9
+
+    return [
+        ("eh_jogo(cartas)", "aula 17", lambda: eh_jogo(cs("9♥ 10♥ J♥")) and not eh_jogo(cs("7♥ 7♥ 7♠")),
+         "9♥ 10♥ J♥, e não 7♥ 7♥ 7♠"),
+        ("bate(mão)", "aula 18", lambda: bate(da_ana) and not bate([*da_ana[:-1], *cs("K♠")]), "a mão da Ana"),
+        ("formas_de_bater(mão)", "aula 18", lambda: sorted(map(len, formas_de_bater(da_ana)[0])) == [3, 3, 3],
+         "três jogos de três"),
+        ("Cacheta.visao(0)", "aula 18", visao, "nove cartas para cada uma, uma no lixo e 76 no monte"),
+        ("Cacheta.jogadas_legais()", "aula 18",
+         lambda: sorted(j.origem for j in nova().jogadas_legais()) == ["lixo", "monte"], "comprar do monte ou do lixo"),
+        ("Cacheta: comprar do lixo", "aula 18", do_lixo, "a carta do lixo na sua mão, e a vez ainda sua"),
+        ("Cacheta: descartar", "aula 18", descartar, "nove cartas e a vez da Ana"),
+        ("Cacheta.situacao()", "aula 18", lambda: not nova().situacao().terminou, "em andamento"),
+    ]
+
+
 PERGUNTAS = {"21": _perguntas_21, "Paciência": _perguntas_paciencia, "Burro": _perguntas_burro,
-             "Escopa": _perguntas_escopa}
+             "Escopa": _perguntas_escopa, "Cacheta": _perguntas_cacheta}
 
 
 def faltas(semente: int = 0, jogo: str = "21") -> list[str]:
