@@ -167,7 +167,7 @@ def test_a_troca_de_jogo_usa_a_mesma_janela():
     assert paciencia.tela is vinte_e_um.tela
     paciencia.quadro(200.0)
     paciencia.clicar(botao(paciencia, "Outro jogo"))
-    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Voltar"]
+    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Escopa", "Voltar"]
 
 
 def botao(janela, texto):
@@ -231,3 +231,62 @@ def jogar_burro(regra, quantas):
         else:
             raise AssertionError("a partida não acaba")
     assert r.vitorias["partidas"] == quantas
+
+
+def test_escopa_so_com_cliques():
+    pytest.importorskip("pygame")
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    sys.path.insert(0, str(GUI))
+    from revisao import faltas
+    if faltas(jogo="Escopa"):
+        pytest.skip("o motor da Escopa ainda não está pronto")
+    for regra in ("padrao", "a-21"):
+        jogar_escopa(regra, 12)
+
+
+def jogar_escopa(regra, quantas):
+    """Partidas inteiras contra a Carla. Em toda cena, as cartas somam 40; escolher não chega ao motor."""
+    janela = importlib.import_module("janela")
+    from captura import cena
+    from mesa_escopa import JanelaEscopa
+    j = JanelaEscopa(janela.criar_escopa(regra), 1)
+    rng, agora, vistos = random.Random(7), 0.0, set()
+    for semente in range(quantas):
+        j.roteiro.nova(semente)
+        r = j.roteiro
+        for _ in range(8000):
+            agora += rng.choice([0.4, 0.8, 1.7])
+            j.quadro(agora)
+            assert r.erro == ""
+            if r.ocupada:
+                if rng.random() < 0.3:
+                    feitas = len(r.motor.historico)
+                    j.clicar((400, 300))
+                    assert not r.ocupada and len(r.motor.historico) == feitas
+                continue
+            assert r.cena == cena(r.motor.visao(0))
+            if r.motor.situacao().terminou:
+                break
+            assert r.motor.vez() == 0 and not r.escolhidas
+            jogada, feitas = rng.choice(r.opcoes()), len(r.motor.historico)
+            ordem = rng.sample(jogada.cartas, len(jogada.cartas))       # tanto faz por qual carta começar
+            for i, carta in enumerate(ordem if len(ordem) > 1 else ordem * 2):
+                assert len(r.motor.historico) == feitas and len(r.escolhidas) == i
+                clicar_carta(j, carta, por_botao=len(ordem) == 1 and i == 1 and semente % 2)
+            assert set(r.motor.historico[feitas].cartas) == set(jogada.cartas)
+            assert r.motor.historico[feitas].cartas[0] == jogada.cartas[0]
+            for lance in r.rodada:
+                c = lance.depois
+                vistos.add((lance.tipo, lance.escopa))
+                assert len(c.mao) + sum(c.outros) + len(c.mesa) + c.monte + sum(c.pilhas) == 40
+        else:
+            raise AssertionError("a partida não acaba")
+    assert r.vitorias["partidas"] == quantas == r.vitorias["você"] + r.vitorias["carla"]
+    assert vistos == {("jogar", False), ("levar", False), ("levar", True), ("fechar", False), ("dar", False)}
+
+
+def clicar_carta(j, carta, por_botao=False):
+    if por_botao:
+        return j.clicar(botao(j, "Deixar na mesa"))
+    item = next(i for i in j._cartas() if i.carta == carta)
+    j.clicar((item.x + 5, item.y + 60))

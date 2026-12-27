@@ -1,6 +1,6 @@
 # A mesa na tela
 
-O 21, a Paciência e o Burro com o mouse, no motor que **você** escreveu, com as cartas do Baralho do Clube. O apêndice C do livro explica esta pasta: <https://cursos.corregorico.com.br/estruturas-dados-2/90-a-mesa-na-tela.html>.
+O 21, a Paciência, o Burro e a Escopa com o mouse, no motor que **você** escreveu, com as cartas do Baralho do Clube. O apêndice C do livro explica esta pasta: <https://cursos.corregorico.com.br/estruturas-dados-2/90-a-mesa-na-tela.html>.
 
 ## Jogar
 
@@ -17,11 +17,13 @@ No Windows, use `py` no lugar de `python3`. O `pygame-ce` é a continuação do 
 |---|---|
 | `python3 gui/janela.py paciencia` | abre a Paciência |
 | `python3 gui/janela.py burro` | abre o Burro: você, a Ana, o Bruno e a Carla |
+| `python3 gui/janela.py escopa` | abre a Escopa: você e a Carla |
 | `python3 gui/janela.py -s 730` | abre sempre a mesma partida |
 | `python3 gui/janela.py 21 -r sapato` | o 21 com seis baralhos |
 | `python3 gui/janela.py paciencia -r uma-a-uma` | compra uma carta por vez, e não três |
 | `python3 gui/janela.py paciencia -r tres-voltas` | só três passagens pelo monte |
 | `python3 gui/janela.py burro -r compra-uma` | quem não tem o naipe compra uma carta só |
+| `python3 gui/janela.py escopa -r a-21` | a Escopa até 21 pontos, e não 15 |
 
 O botão "Outro jogo" mostra a lista e troca na mesma janela.
 
@@ -53,19 +55,28 @@ No Burro:
 - Os outros três jogam sozinhos, uma jogada por vez. Um clique os apressa.
 - "Rever a rodada" mostra outra vez tudo o que aconteceu desde a sua última jogada.
 
+Na Escopa:
+
+- Clique na carta da sua mão e nas que ela leva, em qualquer ordem. As que ainda combinam ficam com a borda dourada.
+- Quando a captura se completa, a jogada acontece sozinha.
+- Para deixar a carta na mesa, clique nela duas vezes, ou use "Deixar na mesa".
+- Mudou de ideia? Clique outra vez na carta para tirá-la da escolha, ou comece por outra.
+- Com as cartas em movimento, o clique só apressa.
+
 ## O motor ainda não está pronto?
 
-A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precisa das aulas 3, 5 e 6; a Paciência, das aulas 3, 7, 8 e 10; o Burro, das aulas 3 e 13. "Nada a escrever" não quer dizer que o motor está certo: quem confere são os testes.
+A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precisa das aulas 3, 5 e 6; a Paciência, das aulas 3, 7, 8 e 10; o Burro, das aulas 3 e 13; a Escopa, das aulas 3 e 19 a 21. "Nada a escrever" não quer dizer que o motor está certo: quem confere são os testes.
 
 ## O que tem aqui
 
 | Arquivo | O que faz |
 |---|---|
 | `janela.py` | a janela, os botões e a mesa do 21; nenhuma regra |
-| `mesa_paciencia.py`, `mesa_burro.py` | o desenho de cada jogo; nenhuma regra |
+| `mesa_paciencia.py`, `mesa_burro.py`, `mesa_escopa.py` | o desenho de cada jogo; nenhuma regra |
 | `roteiro.py` | a fila do que ainda vai ser mostrado; não conhece o Pygame |
 | `arrasto.py` | em que carta está o ponteiro e onde ela foi solta; também não conhece o Pygame |
 | `rodada.py` | o que os colegas fazem entre dois cliques seus, e os colegas |
+| `captura.py` | a jogada que precisa de vários cliques, a rodada da Escopa e a Carla |
 | `revisao.py` | as perguntas que descobrem o que falta no motor |
 | `fonte/` | a letra Inter, só com os caracteres do português |
 

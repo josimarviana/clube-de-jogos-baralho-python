@@ -4,6 +4,7 @@
   python3 gui/janela.py                  uma partida sorteada de 21
   python3 gui/janela.py paciencia        a Paciência
   python3 gui/janela.py burro            o Burro, com três colegas
+  python3 gui/janela.py escopa           a Escopa, contra a Carla
   python3 gui/janela.py -s 730           sempre a mesma partida
   python3 gui/janela.py 21 -r sapato     com seis baralhos
   python3 gui/janela.py paciencia -r uma-a-uma
@@ -282,24 +283,34 @@ def criar_burro(regra: str):
     return criar
 
 
+def criar_escopa(regra: str):
+    def criar(semente):
+        from baralho.escopa import REGRAS, Escopa
+        return Escopa(REGRAS[regra], semente)     # duas pessoas
+    return criar
+
+
 # jogo -> (como criar o motor, as regras, a aula dos testes)
 JOGOS = {"21": (criar_21, ("padrao", "sapato"), "aula06"),
          "Paciência": (criar_paciencia, ("padrao", "uma-a-uma", "tres-voltas"), "aula10"),
-         "Burro": (criar_burro, ("padrao", "compra-uma"), "aula13")}
+         "Burro": (criar_burro, ("padrao", "compra-uma"), "aula13"),
+         "Escopa": (criar_escopa, ("padrao", "a-21"), "aula21")}
 
 
 def main() -> None:
     from mesa_burro import JanelaBurro
+    from mesa_escopa import JanelaEscopa
     from mesa_paciencia import JanelaPaciencia
 
-    janelas = {"21": Janela, "Paciência": JanelaPaciencia, "Burro": JanelaBurro}
-    pedidos = {"21": "21", "paciencia": "Paciência", "burro": "Burro"}
+    janelas = {"21": Janela, "Paciência": JanelaPaciencia, "Burro": JanelaBurro, "Escopa": JanelaEscopa}
+    pedidos = {"21": "21", "paciencia": "Paciência", "burro": "Burro", "escopa": "Escopa"}
 
     p = argparse.ArgumentParser(description="A mesa do Clube, com o seu motor.")
     p.add_argument("jogo", nargs="?", choices=list(pedidos), default="21")
     p.add_argument("-s", "--semente", type=int)
     p.add_argument("-r", "--regra", default="padrao", 
-                   help="21: padrao, sapato; paciencia: padrao, uma-a-uma, tres-voltas; burro: padrao, compra-uma")
+                   help="21: padrao, sapato; paciencia: padrao, uma-a-uma, tres-voltas; burro: padrao, compra-uma; "
+                        "escopa: padrao, a-21")
     a = p.parse_args()
     jogo, regra, semente = pedidos[a.jogo], a.regra, a.semente
     if regra not in JOGOS[jogo][1]:

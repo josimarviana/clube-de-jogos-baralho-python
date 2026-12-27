@@ -110,7 +110,44 @@ def _perguntas_burro(semente: int):
     ]
 
 
-PERGUNTAS = {"21": _perguntas_21, "Paciência": _perguntas_paciencia, "Burro": _perguntas_burro}
+def _perguntas_escopa(semente: int):
+    from baralho.escopa import Escopa, capturas, subconjuntos_que_somam, valor_na_escopa
+    from contrato import Carta
+
+    def c(texto):
+        return Carta.de_texto(texto)
+
+    def grupos(lista):
+        return {frozenset(map(str, g)) for g in lista}
+
+    def visao():
+        v = Escopa(semente=semente).visao(0)
+        return (len(v.mao), v.cartas_dos_outros, len(v.mesa["mesa"]), len(v.mesa["monte"])) == (3, {1: 3}, 4, 30)
+
+    def primeira():
+        motor = Escopa(semente=semente)
+        motor.jogar(next(j for j in motor.jogadas_legais() if len(j.cartas) == 1))
+        v = motor.visao(0)
+        return motor.vez() == 1 and len(v.mao) == 2 and len(v.mesa["mesa"]) == 5
+
+    return [
+        ("valor_na_escopa(carta)", "aula 19", lambda: [valor_na_escopa(c(t)) for t in ("Q♠", "J♠")] == [8, 9],
+         "8 na dama e 9 no valete"),
+        ("subconjuntos_que_somam(cartas, alvo)", "aula 20",
+         lambda: grupos(subconjuntos_que_somam([c("7♦"), c("4♣"), c("3♠")], 7)) == {frozenset({"7♦"}), frozenset({"4♣", "3♠"})},
+         "o 7♦, e o 4♣ com o 3♠"),
+        ("capturas(carta, mesa)", "aula 20", lambda: grupos(capturas(c("Q♠"), [c("7♦"), c("2♥")])) == {frozenset({"7♦"})},
+         "a dama leva o 7♦"),
+        ("Escopa.visao(0)", "aula 21", visao, "três cartas para cada um, 4 na mesa e 30 no monte"),
+        ("Escopa.jogadas_legais()", "aula 21",
+         lambda: sum(len(j.cartas) == 1 for j in Escopa(semente=semente).jogadas_legais()) == 3, "deixar cada uma das três"),
+        ("Escopa: deixar uma carta", "aula 21", primeira, "cinco cartas na mesa e a vez da Carla"),
+        ("Escopa.situacao()", "aula 21", lambda: not Escopa(semente=semente).situacao().terminou, "em andamento"),
+    ]
+
+
+PERGUNTAS = {"21": _perguntas_21, "Paciência": _perguntas_paciencia, "Burro": _perguntas_burro,
+             "Escopa": _perguntas_escopa}
 
 
 def faltas(semente: int = 0, jogo: str = "21") -> list[str]:

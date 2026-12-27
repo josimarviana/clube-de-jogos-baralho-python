@@ -133,18 +133,23 @@ class Colega:
 
 
 class RoteiroRodada(Roteiro):
-    """O motor joga a rodada inteira de uma vez; a mesa a conta lance por lance."""
+    """O motor joga a rodada inteira de uma vez; a mesa a conta lance por lance.
+
+    O que é do Burro está nestas linhas e no _narrar, no _resultado e no _contar: outro jogo troca só isso."""
+    nomes, tempos, tipo_de_colega = NOMES, TEMPOS, Colega
+    vazia = Cena((), (0,) * len(NOMES), (), 0, 0)
+    cena_de, lances_de = staticmethod(cena), staticmethod(lances)
 
     def nova(self, semente: int) -> None:
-        self.cena = self.inicio = Cena((), (0,) * len(NOMES), (), 0, 0)
+        self.cena = self.inicio = self.vazia
         self.rodada: list[Lance] = []
         super().nova(semente)
 
     def _mostrar(self, antes, depois) -> None:
         """Só no começo da partida: daí em diante, quem enche a fila é o jogar."""
         self.final, self.placar = depois, dict(depois.placar)
-        self.cena = self.inicio = cena(depois)
-        self.colegas = {j: Colega(random.Random(f"{self.semente}/{j}")) for j in range(1, len(NOMES))}
+        self.cena = self.inicio = self.cena_de(depois)
+        self.colegas = {j: self.tipo_de_colega(random.Random(f"{self.semente}/{j}")) for j in range(1, len(self.nomes))}
         self._os_outros()
         self.fila.extend(self.rodada)
 
@@ -179,7 +184,7 @@ class RoteiroRodada(Roteiro):
     # ---------- o que a tela pergunta ----------
     @property
     def duracao(self) -> float:
-        return TEMPOS[self.passo.tipo]
+        return self.tempos[self.passo.tipo]
 
     def frase(self) -> str:
         if self.erro:
@@ -191,12 +196,7 @@ class RoteiroRodada(Roteiro):
         except Exception as erro:
             self._falhou(erro)
             return self.erro
-        if not fim.terminou:
-            return "Sua vez"
-        if not fim.vencedores:
-            return "Ninguém é o burro"
-        ficou = [NOMES[j] for j in range(len(NOMES)) if j not in fim.vencedores]
-        return "Você é o burro" if EU not in fim.vencedores else f"Burro: {', '.join(ficou)}"
+        return self._resultado(fim) if fim.terminou else "Sua vez"
 
     def vaza_de(self) -> str:
         """O naipe que está valendo na cena mostrada: o da primeira carta."""
@@ -206,7 +206,7 @@ class RoteiroRodada(Roteiro):
     def _fazer(self, jogada) -> None:
         self.motor.jogar(jogada)
         depois = self.motor.visao(EU)
-        self.rodada += lances(cena(self.final), jogada, cena(depois))
+        self.rodada += self.lances_de(self.cena_de(self.final), jogada, self.cena_de(depois))
         self.final = depois
 
     def _os_outros(self) -> None:
@@ -225,6 +225,15 @@ class RoteiroRodada(Roteiro):
             return {"jogar": "Você joga", "comprar": "Você compra", "passar": "Você passa"}[lance.tipo]
         return f"{NOMES[lance.quem]} {({'jogar': 'joga', 'comprar': 'compra', 'passar': 'passa'})[lance.tipo]}"
 
+    def _resultado(self, fim) -> str:
+        if not fim.vencedores:
+            return "Ninguém é o burro"
+        ficou = [NOMES[j] for j in range(len(NOMES)) if j not in fim.vencedores]
+        return "Você é o burro" if EU not in fim.vencedores else f"Burro: {', '.join(ficou)}"
+
+    def _contar(self, fim) -> None:
+        self.vitorias["burro"] += bool(fim.vencedores) and EU not in fim.vencedores
+
     def _pousar(self, lance: Lance) -> None:
         self.cena = lance.depois
 
@@ -232,10 +241,10 @@ class RoteiroRodada(Roteiro):
         self.passo = None
         if self.erro or self.final is None:
             return
-        self.cena = cena(self.final)
+        self.cena = self.cena_de(self.final)
         self.placar = dict(self.final.placar)
         fim = self.motor.situacao()
         if fim.terminou and not self.contada:
             self.contada = True
             self.vitorias["partidas"] += 1
-            self.vitorias["burro"] += bool(fim.vencedores) and EU not in fim.vencedores
+            self._contar(fim)
