@@ -1,0 +1,37 @@
+name: tela
+on: [push, pull_request]
+jobs:
+  tela:
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [ubuntu-latest, windows-latest, macos-latest]
+        pacote: [pygame, pygame-ce]
+    runs-on: ${{ matrix.sistema }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # o pygame não tem pacote pronto para o 3.14; o pygame-ce tem
+          python-version: ${{ matrix.pacote == 'pygame' && '3.12' || '3.14' }}
+      - run: python -m pip install pytest ${{ matrix.pacote }}
+      - name: Os testes da mesa, sem abrir janela
+        run: python -m pytest tests/tela tests/kit
+      - name: No Linux, um monitor de mentira
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+      - name: A janela abre com o motor vazio e continua aberta
+        run: |
+          cat > abre.py <<'FIM'
+          import subprocess, sys
+          p = subprocess.Popen([sys.executable, "gui/janela.py", "-s", "730"])
+          try:
+              sys.exit(f"a janela fechou sozinha, com o código {p.wait(8)}")
+          except subprocess.TimeoutExpired:
+              p.kill()
+              print("a janela continua aberta depois de 8 segundos")
+          FIM
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a python abre.py; else python abre.py; fi

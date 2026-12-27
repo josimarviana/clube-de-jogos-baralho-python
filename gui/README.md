@@ -1,5 +1,43 @@
-# Mesa
+# A mesa na tela
 
-A mesa em pygame, que mostra as cartas e deixa jogar contra a IA, chega depois da última aula. Ela usa só o contrato, então serve para qualquer motor que passe nos testes.
+O 21 com o mouse, no motor que **você** escreveu, com as cartas do Baralho do Clube. O apêndice C do livro explica esta pasta: <https://cursos.corregorico.com.br/estruturas-dados-2/90-a-mesa-na-tela.html>.
 
-As cartas da mesa são as do Baralho do Clube (`assets/baralho-do-clube/`): carregue com `carregar.py`, pela notação do contrato (`"7♥"`). O motor não sabe da arte.
+## Jogar
+
+Na pasta do repositório:
+
+```bash
+python3 -m pip install pygame-ce
+python3 gui/janela.py
+```
+
+No Windows, use `py` no lugar de `python3`. O `pygame-ce` é a continuação do Pygame mantida pela comunidade: o programa escreve `import pygame` do mesmo jeito, e ele tem pacote pronto para o Python 3.14. Se você já tem o `pygame` instalado e ele funciona, não precisa trocar. Não instale os dois juntos.
+
+| Comando | O que faz |
+|---|---|
+| `python3 gui/janela.py -s 730` | abre sempre a mesma partida |
+| `python3 gui/janela.py -r sapato` | joga com seis baralhos |
+
+**Laboratório sem internet:** num computador com rede e do mesmo sistema, rode `python3 -m pip download pygame-ce -d pacotes`. Leve a pasta e instale com `python3 -m pip install --no-index -f pacotes pygame-ce`.
+
+## Os controles
+
+- Clique nos botões, ou use os números do teclado.
+- Um clique com as cartas em movimento só as apressa. Ele não vale como jogada.
+- "Rever a jogada" mostra a última outra vez, carta por carta.
+- "Palpite" usa a função `palpites` da aula 32.
+
+## O motor ainda não está pronto?
+
+A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precisa das aulas 3, 5 e 6. "Nada a escrever" não quer dizer que o motor está certo: quem confere são os testes.
+
+## O que tem aqui
+
+| Arquivo | O que faz |
+|---|---|
+| `janela.py` | desenha com o Pygame e avisa onde foi o clique; nenhuma regra |
+| `roteiro.py` | a fila do que ainda vai ser mostrado; não conhece o Pygame |
+| `revisao.py` | as perguntas que descobrem o que falta no motor |
+| `fonte/` | a letra Inter, só com os caracteres do português |
+
+Os testes ficam em `tests/tela/` e não abrem janela: `python3 -m pytest tests/tela`.

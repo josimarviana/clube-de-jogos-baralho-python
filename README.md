@@ -29,7 +29,8 @@ Cada jogo tem um dicionário `REGRAS` com as variações (por exemplo, a Paciên
 | `tests/aulaNN/` | os testes pytest de cada aula |
 | `examples/estados/` | estados de mesa em texto, um monte por linha |
 | `assets/baralho-do-clube/` | o **Baralho do Clube**: as 52 cartas e os coringas com um conceito de programação em cada uma (♠ algoritmos, ♥ orientação a objetos, ♣ estruturas de dados, ♦ engenharia de software), em SVG, PNG e PDF para imprimir, com o catálogo `baralho.json` |
-| `gui/`, `ai/` | a mesa em pygame e as IAs do autor, que chegam depois da última aula; a mesa usa as cartas do Baralho do Clube |
+| `gui/` | a mesa do 21 com o mouse, em Pygame, com o **seu** motor e as cartas do Baralho do Clube: veja [gui/README.md](gui/README.md) |
+| `ai/` | o lugar das IAs do autor |
 
 ## Como rodar os testes
 
@@ -54,6 +55,13 @@ python3 jogar.py --noite         # a máquina joga os oito
 ```
 
 Na sua vez, digite o número da jogada, `?` para um palpite ou `s` para sair.
+
+O 21 também abre numa janela, e basta ter feito a aula 6:
+
+```bash
+python3 -m pip install pygame-ce
+python3 gui/janela.py
+```
 
 ## A CI
 
