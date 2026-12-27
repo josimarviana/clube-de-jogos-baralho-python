@@ -165,13 +165,28 @@ def margem(amostras: int) -> float:
 
 
 # ---------- aula 32 ----------
+def potes(investido: list[int], ativos: list[int]) -> list[tuple[int, list[int]]]:
+    """Aula 32. O pote em camadas: (fichas, quem disputa), da camada mais baixa para a mais alta.
+
+    investido: quanto cada cadeira pôs na mão, contando quem correu; ativos: as que não correram.
+    Cada valor diferente em investido fecha uma camada, e só disputa quem pôs até ali. Se ninguém
+    ativo chegou a uma camada, ela volta para quem a pôs. A soma das camadas é a soma de investido.
+    Não junta camadas com os mesmos nomes."""
+    raise NotImplementedError("aula 32: escreva aqui")
+
+
 class Poquer(MotorBase):
     """Aula 32. Texas Hold'em. Jogadas: "correr", "passar", "pagar" e "apostar N",
     em que N é até quanto vai a aposta do jogador nesta rodada (apostar ou aumentar).
 
     jogadas_legais traz o aumento mínimo, o dobro dele e tudo (all-in); qualquer N entre o
     mínimo e tudo é legal no sem limite. Placar: as fichas de cada jogador (a soma não muda).
-    Simplificação: um all-in que não chega ao aumento mínimo também reabre as apostas."""
+    Simplificação: um all-in que não chega ao aumento mínimo também reabre as apostas.
+
+    Os testes olham e montam estes atributos: fichas, investido (na mão) e apostado (na rodada),
+    um número por cadeira; ativo, um bool por cadeira; maos, uma lista por cadeira; mesa e monte;
+    fase (0 a 3, a posição em FASES); botao; maior (a aposta a igualar); e faltam, o conjunto de
+    quem ainda deve uma resposta nesta rodada. A mão paga, a seguinte já começa."""
 
     FASES = ("pre-flop", "flop", "turn", "river")
 

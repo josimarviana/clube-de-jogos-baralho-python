@@ -25,6 +25,7 @@ Cada jogo tem um dicionário `REGRAS` com as variações (por exemplo, a Paciên
 |---|---|
 | `contracts/contrato.py` | o contrato: `Carta`, `Jogada`, `Visao`, `Situacao`, `Regras`, `Motor` e `Jogador`. Não mude este arquivo. |
 | `student-engine/baralho/` | o seu código, com a aula em que cada função é escrita. O `motor_base.py` vem pronto. |
+| `jogar.py` | a noite da Mesa, na aula 32: abre qualquer jogo no terminal, com a sua `mesa.py`. Vem pronto. |
 | `tests/aulaNN/` | os testes pytest de cada aula |
 | `examples/estados/` | estados de mesa em texto, um monte por linha |
 | `assets/baralho-do-clube/` | o **Baralho do Clube**: as 52 cartas e os coringas com um conceito de programação em cada uma (♠ algoritmos, ♥ orientação a objetos, ♣ estruturas de dados, ♦ engenharia de software), em SVG, PNG e PDF para imprimir, com o catálogo `baralho.json` |
@@ -41,6 +42,18 @@ bash tests/confere-aulas.sh              # as aulas listadas em aulas-feitas.txt
 ```
 
 Os testes acham o seu código pela variável `MOTOR` (padrão: `student-engine`).
+
+## Como jogar
+
+Com a aula 32 feita, os seus oito jogos abrem no terminal:
+
+```bash
+python3 jogar.py                 # a lista de jogos
+python3 jogar.py burro -p 4      # você e três máquinas
+python3 jogar.py --noite         # a máquina joga os oito
+```
+
+Na sua vez, digite o número da jogada, `?` para um palpite ou `s` para sair.
 
 ## A CI
 
