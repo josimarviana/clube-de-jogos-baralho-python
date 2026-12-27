@@ -1,6 +1,6 @@
 # A mesa na tela
 
-O 21, a Paciência, o Burro, a Escopa, a Cacheta, o Buraco e o Truco com o mouse, no motor que **você** escreveu, com as cartas do Baralho do Clube. O apêndice C do livro explica esta pasta: <https://cursos.corregorico.com.br/estruturas-dados-2/90-a-mesa-na-tela.html>.
+O 21, a Paciência, o Burro, a Escopa, a Cacheta, o Buraco, o Truco e o Pôquer com o mouse, no motor que **você** escreveu, com as cartas do Baralho do Clube. O apêndice C do livro explica esta pasta: <https://cursos.corregorico.com.br/estruturas-dados-2/90-a-mesa-na-tela.html>.
 
 ## Jogar
 
@@ -21,6 +21,7 @@ No Windows, use `py` no lugar de `python3`. O `pygame-ce` é a continuação do 
 | `python3 gui/janela.py cacheta` | abre a Cacheta: você, a Ana e a Carla |
 | `python3 gui/janela.py buraco` | abre o Buraco: você e a Carla contra o Bruno e o professor |
 | `python3 gui/janela.py truco` | abre o Truco: você e a Carla contra o Bruno e o professor |
+| `python3 gui/janela.py poquer` | abre o Pôquer: você, o Bruno, a Carla e o professor, cada um por si |
 | `python3 gui/janela.py -s 730` | abre sempre a mesma partida |
 | `python3 gui/janela.py 21 -r sapato` | o 21 com seis baralhos |
 | `python3 gui/janela.py paciencia -r uma-a-uma` | compra uma carta por vez, e não três |
@@ -32,6 +33,7 @@ No Windows, use `py` no lugar de `python3`. O `pygame-ce` é a continuação do 
 | `python3 gui/janela.py buraco -r aberto` | o lixo se pega sem condição |
 | `python3 gui/janela.py truco -r paulista` | a carta virada decide as manilhas |
 | `python3 gui/janela.py truco -r mao-vale-2` | a mão começa valendo 2, e não 1 |
+| `python3 gui/janela.py poquer -r limite-fixo` | todo aumento é do mesmo tamanho, e a régua some |
 
 O botão "Outro jogo" mostra a lista e troca na mesma janela.
 
@@ -96,16 +98,26 @@ No Truco:
 - As vazas que acabaram ficam à direita, pequenas, com o nome de quem levou.
 - A partida vai até 12. Com as cartas em movimento, o clique só apressa.
 
+No Pôquer:
+
+- Para apostar, puxe a régua com o mouse e clique em *Apostar* ou *Aumentar para*. O botão mostra o número. A ponta da direita é tudo o que você tem.
+- *Pagar* diz quanto falta pôr. *Correr* só aparece quando há aposta para pagar: se você pode passar, não precisa correr.
+- No fim da mão, quem não correu mostra as cartas, e as cinco que ganharam ficam com a borda dourada. Se todos correram, ninguém mostra nada.
+- O último pote fica escrito no painel. "Rever a rodada" mostra outra vez como ele foi disputado.
+- Os colegas comparam a chance deles com o preço de pagar, com a `chance_de_vencer` que **você** escreveu na aula 31. De vez em quando, blefam.
+- Os botões também esperam o instante do Truco. Com as cartas em movimento, o clique só apressa.
+- A partida acaba quando você fica sem fichas, ou com todas.
+
 ## O motor ainda não está pronto?
 
-A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precisa das aulas 3, 5 e 6; a Paciência, das aulas 3, 7, 8 e 10; o Burro, das aulas 3 e 13; a Escopa, das aulas 3 e 19 a 21; a Cacheta, das aulas 3, 14, 17 e 18; o Buraco, das aulas 3, 14 e 25; o Truco, das aulas 3 e 26 a 28. "Nada a escrever" não quer dizer que o motor está certo: quem confere são os testes.
+A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precisa das aulas 3, 5 e 6; a Paciência, das aulas 3, 7, 8 e 10; o Burro, das aulas 3 e 13; a Escopa, das aulas 3 e 19 a 21; a Cacheta, das aulas 3, 14, 17 e 18; o Buraco, das aulas 3, 14 e 25; o Truco, das aulas 3 e 26 a 28; o Pôquer, das aulas 3, 29, 31 e 32. "Nada a escrever" não quer dizer que o motor está certo: quem confere são os testes.
 
 ## O que tem aqui
 
 | Arquivo | O que faz |
 |---|---|
 | `janela.py` | a janela, os botões e a mesa do 21; nenhuma regra |
-| `mesa_paciencia.py`, `mesa_burro.py`, `mesa_escopa.py`, `mesa_cacheta.py`, `mesa_buraco.py`, `mesa_truco.py` | o desenho de cada jogo; nenhuma regra |
+| `mesa_paciencia.py`, `mesa_burro.py`, `mesa_escopa.py`, `mesa_cacheta.py`, `mesa_buraco.py`, `mesa_truco.py`, `mesa_poquer.py` | o desenho de cada jogo; nenhuma regra |
 | `roteiro.py` | a fila do que ainda vai ser mostrado; não conhece o Pygame |
 | `arrasto.py` | em que carta está o ponteiro e onde ela foi solta; também não conhece o Pygame |
 | `rodada.py` | o que os colegas fazem entre dois cliques seus, e os colegas |
@@ -113,6 +125,7 @@ A mesa abre assim mesmo e diz o que falta, com a aula de cada parte. O 21 precis
 | `arrumacao.py` | a ordem da sua mão, que o motor não conhece, e as duas colegas da Cacheta |
 | `tentativa.py` | a jogada do Buraco que a mesa monta e o motor confere, o lugar dos jogos e os três colegas |
 | `conversa.py` | as falas do Truco, quem gritou, e a hora em que a resposta começa a valer |
+| `aposta.py` | a régua da aposta, o fim da mão do Pôquer, com o pote pago, e os três colegas |
 | `revisao.py` | as perguntas que descobrem o que falta no motor |
 | `fonte/` | a letra Inter, só com os caracteres do português |
 

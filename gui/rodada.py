@@ -192,7 +192,7 @@ class RoteiroRodada(Roteiro):
         if self.ocupada:
             return self._narrar(self.passo) if self.passo else ""
         try:
-            fim = self.motor.situacao()
+            fim = self.situacao()
         except Exception as erro:
             self._falhou(erro)
             return self.erro
@@ -201,6 +201,9 @@ class RoteiroRodada(Roteiro):
     def vaza_de(self) -> str:
         """O naipe que está valendo na cena mostrada: o da primeira carta."""
         return self.cena.vaza[0][1].naipe.value if self.cena.vaza else ""
+
+    def situacao(self):
+        return self.motor.situacao()
 
     # ---------- por dentro ----------
     def _fazer(self, jogada) -> None:
@@ -213,7 +216,7 @@ class RoteiroRodada(Roteiro):
         """Os colegas jogam até a vez voltar, ou até o fim. Uma foto por jogada, e não por rodada."""
         for _ in range(SEM_FIM):
             vez = self.motor.vez()
-            if vez == EU or self.motor.situacao().terminou:
+            if self.situacao().terminou or vez == EU:
                 return
             self._fazer(self.colegas[vez].escolher(self.motor.visao(vez), self.motor.jogadas_legais()))
         raise RuntimeError("a vez não volta para você")
@@ -243,7 +246,7 @@ class RoteiroRodada(Roteiro):
             return
         self.cena = self.cena_de(self.final)
         self.placar = dict(self.final.placar)
-        fim = self.motor.situacao()
+        fim = self.situacao()
         if fim.terminou and not self.contada:
             self.contada = True
             self.vitorias["partidas"] += 1

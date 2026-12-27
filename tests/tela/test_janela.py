@@ -1,4 +1,4 @@
-"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21), aula 10 (Paciência), aula 13 (Burro), aula 18 (Cacheta), aula 21 (Escopa), aula 25 (Buraco) e aula 28 (Truco)."""
+"""A janela de verdade, com cliques de mentira. Precisa do Pygame e do motor pronto: aula 06 (21), aula 10 (Paciência), aula 13 (Burro), aula 18 (Cacheta), aula 21 (Escopa), aula 25 (Buraco), aula 28 (Truco) e aula 32 (Pôquer)."""
 import importlib
 import os
 import random
@@ -167,7 +167,7 @@ def test_a_troca_de_jogo_usa_a_mesma_janela():
     assert paciencia.tela is vinte_e_um.tela
     paciencia.quadro(200.0)
     paciencia.clicar(botao(paciencia, "Outro jogo"))
-    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Escopa", "Cacheta", "Buraco", "Truco", "Voltar"]
+    assert [texto for _, texto, _ in paciencia.botoes] == ["21", "Burro", "Escopa", "Cacheta", "Buraco", "Truco", "Pôquer", "Voltar"]
 
 
 def botao(janela, texto):
@@ -525,4 +525,74 @@ def jogar_truco(regra, quantas):
         else:
             raise AssertionError("a partida não acaba")
     assert r.vitorias["partidas"] == quantas == r.vitorias["nós"] + r.vitorias["eles"] and cedo
+    return vistos
+
+
+def test_poquer_so_com_o_mouse():
+    pytest.importorskip("pygame")
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    sys.path.insert(0, str(GUI))
+    from revisao import faltas
+    if faltas(jogo="Pôquer"):
+        pytest.skip("o motor do Pôquer ainda não está pronto")
+    vistos = jogar_poquer("padrao", 6) | jogar_poquer("limite-fixo", 2)
+    assert vistos >= {"falar", "juntar", "abrir", "mostrar", "ganhar", "dar", "Corro", "Passo", "Pago", "Tudo!"}
+
+
+def jogar_poquer(regra, quantas):
+    """Partidas até você ficar sem fichas ou com todas. Em cada lance, as 4.000 fichas estão na mesa, e nenhuma
+    carta aparece duas vezes. A aposta sai da régua, puxada com o mouse."""
+    janela = importlib.import_module("janela")
+    from aposta import REGUA, REGUA_Y
+    from conversa import RESPIRO
+    from mesa_poquer import JanelaPoquer
+    j = JanelaPoquer(janela.criar_poquer(regra), 1)
+    rng, agora, vistos, puxou = random.Random(7), 0.0, set(), 0
+    for semente in range(quantas):
+        j.roteiro.nova(semente)
+        r = j.roteiro
+        for _ in range(20_000):
+            agora += rng.choice([0.4, 1.5, 2.5])
+            j.quadro(agora)
+            assert r.erro == ""
+            if r.ocupada:
+                if rng.random() < 0.3:
+                    j.clicar((5, 5))
+                    assert not r.ocupada
+                continue
+            if r.situacao().terminou:
+                assert r.falas() == [] and 0 in (r.cena.fichas[0], 4000 - r.cena.fichas[0])
+                break
+            v, c = r.motor.visao(0), r.cena
+            assert r.motor.vez() == 0
+            assert (c.mao, c.mesa, c.apostado, c.ativos) == (v.mao, v.mesa["mesa"], v.extras["apostado"], v.extras["ativos"])
+            assert c.fichas == tuple(v.placar.values()) and c.pote + sum(c.apostado) == v.extras["pote"]
+            feitas = len(r.motor.historico)
+            k = rng.choices(range(len(r.falas())), [6, 2, 2][:len(r.falas())])[0]
+            if r.falas()[k][1].tipo == "apostar" and r.limites()[0] < r.limites()[1] and rng.random() < 0.5:
+                j.clicar((REGUA[0], REGUA_Y))
+                j.arrastar((rng.randrange(*REGUA), REGUA_Y + 60))       # a mão treme: só o x conta
+                j.soltar((REGUA[1], REGUA_Y))
+                antes = r.valor
+                j.arrastar((REGUA[1], REGUA_Y))                         # botão solto: a régua não anda
+                assert r.valor == antes and r.limites()[0] <= antes <= r.limites()[1]
+                puxou += 1
+            jogada = r.falas()[k][1]
+            if not r.pronta:
+                j.clicar(j.botoes[k][0].center)
+                assert len(r.motor.historico) == feitas
+                agora += RESPIRO + 0.01
+                j.quadro(agora)
+            j.clicar(j.botoes[k][0].center)
+            assert r.motor.historico[feitas] == jogada
+            j.quadro(agora)
+            for lance in r.rodada:
+                c = lance.depois
+                vistos |= {lance.tipo, lance.texto}
+                assert sum(c.fichas) + sum(c.investido) == 4000
+                cartas = [*c.mesa, *c.mao, *(carta for quem, mao in c.abertas.items() if quem for carta in mao)]
+                assert len(cartas) == len(set(cartas))
+        else:
+            raise AssertionError("a partida não acaba")
+    assert r.vitorias["partidas"] == quantas and (puxou or regra == "limite-fixo")
     return vistos

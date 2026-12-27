@@ -282,8 +282,60 @@ def _perguntas_truco(semente: int):
     ]
 
 
+def _perguntas_poquer(semente: int):
+    import random
+
+    from baralho.poquer import Poquer, chance_de_vencer, dividir_pote, melhor_mao, nome_da_mao, potes
+    from contrato import Carta, Jogada
+
+    def cartas(texto):
+        return [Carta.de_texto(t) for t in texto.split()]
+
+    def nova():
+        return Poquer(semente=semente, jogadores=4)
+
+    def visao():
+        v = nova().visao(0)
+        return (len(v.mao), v.mesa["mesa"], v.extras["pote"], v.extras["maior"]) == (2, (), 30, 20)
+
+    def pagar():
+        motor = nova()
+        motor.jogar(Jogada(motor.vez(), "pagar"))
+        return motor.vez() == 0 and motor.visao(0).placar[3] == 980
+
+    def apostar():
+        motor = nova()
+        motor.jogar(Jogada(3, "apostar", valor=70))
+        return motor.visao(0).extras["maior"] == 70
+
+    def correr():
+        motor = nova()
+        for _ in range(3):
+            motor.jogar(Jogada(motor.vez(), "correr"))
+        return sum(motor.fichas) + sum(motor.investido) == 4000 and motor.visao(0).extras["botao"] == 1
+
+    return [
+        ("nome_da_mao(mão)", "aula 29", lambda: nome_da_mao(cartas("7♠ 7♥ 7♦ 2♣ 2♠")) == "full house", "full house"),
+        ("melhor_mao(sete cartas)", "aula 31",
+         lambda: melhor_mao(cartas("A♠ A♥ 7♦ 7♣ 2♠ 3♥ 7♠"))[0] == (6, 7, 14), "o full house de setes"),
+        ("dividir_pote(pote, vencedores)", "aula 31", lambda: dividir_pote(100, 3) == [34, 33, 33], "34, 33 e 33"),
+        ("chance_de_vencer(...)", "aula 31",
+         lambda: chance_de_vencer(cartas("A♠ K♠"), cartas("Q♠ J♠ 10♠ 2♥ 3♦"), 3, random.Random(1), 5) == 1.0, "100%"),
+        ("potes(investido, ativos)", "aula 32",
+         lambda: potes([50, 200, 200], [0, 1, 2]) == [(150, [0, 1, 2]), (300, [1, 2])], "duas camadas"),
+        ("Poquer.visao(0)", "aula 32", visao, "duas cartas suas, a mesa vazia e 30 no pote"),
+        ("Poquer.jogadas_legais()", "aula 32",
+         lambda: {j.tipo for j in nova().jogadas_legais()} == {"correr", "pagar", "apostar"}, "correr, pagar e apostar"),
+        ("Poquer: pagar", "aula 32", pagar, "a vez passa, e quem pagou fica com 980"),
+        ("Poquer: apostar 70", "aula 32", apostar, "70 é a aposta a igualar"),
+        ("Poquer: todos correm", "aula 32", correr, "o pote pago, e o botão com o Bruno"),
+        ("Poquer.situacao()", "aula 32", lambda: not nova().situacao().terminou, "em andamento"),
+    ]
+
+
 PERGUNTAS = {"21": _perguntas_21, "Paciência": _perguntas_paciencia, "Burro": _perguntas_burro,
-             "Escopa": _perguntas_escopa, "Cacheta": _perguntas_cacheta, "Buraco": _perguntas_buraco, "Truco": _perguntas_truco}
+             "Escopa": _perguntas_escopa, "Cacheta": _perguntas_cacheta, "Buraco": _perguntas_buraco, "Truco": _perguntas_truco,
+             "Pôquer": _perguntas_poquer}
 
 
 def faltas(semente: int = 0, jogo: str = "21") -> list[str]:

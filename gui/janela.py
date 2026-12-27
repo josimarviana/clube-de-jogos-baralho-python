@@ -8,6 +8,7 @@
   python3 gui/janela.py cacheta          a Cacheta, com a Ana e a Carla
   python3 gui/janela.py buraco           o Buraco, com a Carla, contra o Bruno e o professor
   python3 gui/janela.py truco            o Truco, com a Carla, contra o Bruno e o professor
+  python3 gui/janela.py poquer           o Pôquer, com o Bruno, a Carla e o professor
   python3 gui/janela.py -s 730           sempre a mesma partida
   python3 gui/janela.py 21 -r sapato     com seis baralhos
   python3 gui/janela.py paciencia -r uma-a-uma
@@ -318,6 +319,13 @@ def criar_truco(regra: str):
     return criar
 
 
+def criar_poquer(regra: str):
+    def criar(semente):
+        from baralho.poquer import REGRAS, Poquer
+        return Poquer(REGRAS[regra], semente, jogadores=4)
+    return criar
+
+
 # jogo -> (como criar o motor, as regras, a aula dos testes)
 JOGOS = {"21": (criar_21, ("padrao", "sapato"), "aula06"),
          "Paciência": (criar_paciencia, ("padrao", "uma-a-uma", "tres-voltas"), "aula10"),
@@ -325,7 +333,8 @@ JOGOS = {"21": (criar_21, ("padrao", "sapato"), "aula06"),
          "Escopa": (criar_escopa, ("padrao", "a-21"), "aula21"),
          "Cacheta": (criar_cacheta, ("padrao", "dez-cartas", "com-coringas"), "aula18"),
          "Buraco": (criar_buraco, ("padrao", "aberto"), "aula25"),
-         "Truco": (criar_truco, ("padrao", "mao-vale-2", "paulista"), "aula28")}
+         "Truco": (criar_truco, ("padrao", "mao-vale-2", "paulista"), "aula28"),
+         "Pôquer": (criar_poquer, ("padrao", "limite-fixo"), "aula32")}
 
 
 def main() -> None:
@@ -334,12 +343,14 @@ def main() -> None:
     from mesa_cacheta import JanelaCacheta
     from mesa_escopa import JanelaEscopa
     from mesa_paciencia import JanelaPaciencia
+    from mesa_poquer import JanelaPoquer
     from mesa_truco import JanelaTruco
 
     janelas = {"21": Janela, "Paciência": JanelaPaciencia, "Burro": JanelaBurro, "Escopa": JanelaEscopa,
-               "Cacheta": JanelaCacheta, "Buraco": JanelaBuraco, "Truco": JanelaTruco}
+               "Cacheta": JanelaCacheta, "Buraco": JanelaBuraco, "Truco": JanelaTruco,
+               "Pôquer": JanelaPoquer}
     pedidos = {"21": "21", "paciencia": "Paciência", "burro": "Burro", "escopa": "Escopa",
-               "cacheta": "Cacheta", "buraco": "Buraco", "truco": "Truco"}
+               "cacheta": "Cacheta", "buraco": "Buraco", "truco": "Truco", "poquer": "Pôquer"}
 
     p = argparse.ArgumentParser(description="A mesa do Clube, com o seu motor.")
     p.add_argument("jogo", nargs="?", choices=list(pedidos), default="21")
@@ -347,7 +358,7 @@ def main() -> None:
     p.add_argument("-r", "--regra", default="padrao",
                    help="21: padrao, sapato; paciencia: padrao, uma-a-uma, tres-voltas; burro: padrao, compra-uma; "
                         "escopa: padrao, a-21; cacheta: padrao, dez-cartas, com-coringas; buraco: padrao, aberto; "
-                        "truco: padrao, mao-vale-2, paulista")
+                        "truco: padrao, mao-vale-2, paulista; poquer: padrao, limite-fixo")
     a = p.parse_args()
     jogo, regra, semente = pedidos[a.jogo], a.regra, a.semente
     if regra not in JOGOS[jogo][1]:

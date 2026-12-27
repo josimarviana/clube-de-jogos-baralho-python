@@ -27,7 +27,7 @@ jobs:
         run: |
           cat > abre.py <<'FIM'
           import subprocess, sys
-          for jogo in ("21", "paciencia", "burro", "escopa", "cacheta", "buraco", "truco"):
+          for jogo in ("21", "paciencia", "burro", "escopa", "cacheta", "buraco", "truco", "poquer"):
               p = subprocess.Popen([sys.executable, "gui/janela.py", jogo, "-s", "730"])
               try:
                   sys.exit(f"{jogo}: a janela fechou sozinha, com o código {p.wait(8)}")

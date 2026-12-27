@@ -123,15 +123,43 @@ def lugares_da_feita(k: int) -> list[tuple]:
 
 # ---------- a partida ----------
 
-class RoteiroTruco(RoteiroRodada):
+class RoteiroQueEspera(RoteiroRodada):
+    """Um botão de falar só vale RESPIRO segundos depois que a mesa parou."""
+
+    def nova(self, semente: int) -> None:
+        self.parou = None                   # a hora em que a mesa parou e passou a esperar você
+        self.agora = 0.0
+        super().nova(semente)
+
+    def passar_o_tempo(self, agora: float) -> None:
+        super().passar_o_tempo(agora)
+        self.agora = agora
+        if self.ocupada:
+            self.parou = None
+        elif self.parou is None:
+            self.parou = agora
+
+    def apressar(self) -> None:
+        super().apressar()
+        self.parou = None                   # a espera só começa a contar no próximo quadro
+
+    @property
+    def pronta(self) -> bool:
+        """A pergunta está na tela há tempo bastante para o clique ser uma resposta a ela?"""
+        return not self.ocupada and self.parou is not None and self.agora - self.parou >= RESPIRO
+
+    def falar(self, jogada) -> None:
+        if self.pronta:
+            self.jogar(jogada)
+
+
+class RoteiroTruco(RoteiroQueEspera):
     """Os três colegas são o JogadorDoTruco que o estudante escreveu na aula 28."""
     nomes, tempos = NOMES, TEMPOS
     vazia = Cena((), (0,) * len(NOMES), (), (), 0, (), 0, 0, (0, 0))
     cena_de = staticmethod(cena)
 
     def nova(self, semente: int) -> None:
-        self.parou = None                   # a hora em que a mesa parou e passou a esperar você
-        self.agora = 0.0
         self.pontos: tuple = ()             # quanto valeu a última mão
         super().nova(semente)
 
@@ -150,29 +178,12 @@ class RoteiroTruco(RoteiroRodada):
         return lista
 
     # ---------- o relógio ----------
-    def passar_o_tempo(self, agora: float) -> None:
-        super().passar_o_tempo(agora)
-        self.agora = agora
-        if self.ocupada:
-            self.parou = None
-        elif self.parou is None:
-            self.parou = agora
-
     def andamento(self, agora: float) -> float:
         """Ao recolher, a vaza fica à vista metade do tempo: é quando se vê quem levou."""
         t = super().andamento(agora)
         return max(0.0, 2 * t - 1) if self.passo.tipo == "recolher" else t
 
-    def apressar(self) -> None:
-        super().apressar()
-        self.parou = None                   # a espera só começa a contar no próximo quadro
-
     # ---------- a conversa ----------
-    @property
-    def pronta(self) -> bool:
-        """A pergunta está na tela há tempo bastante para o clique ser uma resposta a ela?"""
-        return not self.ocupada and self.parou is not None and self.agora - self.parou >= RESPIRO
-
     def falas(self) -> list[tuple]:
         """(texto do botão, jogada) do que você pode dizer agora. O botão diz também o preço."""
         c, lista = self.cena, []
@@ -189,10 +200,6 @@ class RoteiroTruco(RoteiroRodada):
         agora = max(self.cena.valor, self.cena.pedido)
         valor = next((v for v in self.motor.regras.escada if v > agora), 0)
         return GRITOS.get(valor, f"{valor}!")
-
-    def falar(self, jogada) -> None:
-        if self.pronta:
-            self.jogar(jogada)
 
     # ---------- o que a tela pergunta ----------
     def frase(self) -> str:

@@ -14,6 +14,7 @@ from rodada import VAZA, arrumar_mao
 class JanelaTruco(JanelaBurro):
     """Do Burro, vêm o lugar das quatro pessoas e as cartas de costas."""
     jogo, roteiro_do_jogo = "Truco", RoteiroTruco
+    baloes = BALAO
 
     def __init__(self, criar, semente: int) -> None:
         super().__init__(criar, semente)
@@ -81,7 +82,7 @@ class JanelaTruco(JanelaBurro):
     def _balao(self, quem: int, texto: str) -> None:
         largura, altura = self.fontes[34].size(texto)
         ret = pygame.Rect(0, 0, largura + 28, altura + 4)
-        ret.center = BALAO[quem]
+        ret.center = self.baloes[quem]
         pygame.draw.rect(self.tela, CREME, ret)
         pygame.draw.rect(self.tela, DOURADO, ret, 3)
         self._texto(texto, (ret.x + 14, ret.y + 2), 34, ESCURO)
